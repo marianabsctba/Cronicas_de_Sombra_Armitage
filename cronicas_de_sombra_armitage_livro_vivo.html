@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Crônicas de Sombra — Armitage</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#1a1208; --ink2:#2d1f10; --paper:#f2e8d0; --paper2:#ece0c4; --paper3:#e5d5b0;
+  --wine:#6b1e2a; --wine2:#8a2636; --gold:#7a5a1a; --gold2:#a07828;
+  --shadow-ink:rgba(10,5,0,.18); --col-line:rgba(30,15,5,.12);
+  --fs-body:1.08rem; --lh:1.95; --max:720px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IM Fell English',Georgia,serif;
+  background:#1a1208;
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── NEWSPAPER BACKGROUND ─── */
+#newspaper-bg{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 27px, var(--col-line) 28px),
+    repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(30,15,5,.06) 28px),
+    radial-gradient(ellipse at 20% 10%, rgba(255,240,190,.06), transparent 40%),
+    radial-gradient(ellipse at 80% 90%, rgba(180,120,40,.04), transparent 40%),
+    #13100a;
+}
+#newspaper-bg::before{
+  content:''; position:absolute; inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+/* ─── TOPBAR ─── */
+#topbar{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(14,9,4,.96); backdrop-filter:blur(12px);
+  border-bottom:2px solid var(--wine);
+  padding:0 16px;
+}
+#topbar-inner{
+  max-width:var(--max); margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; padding:11px 0; flex-wrap:wrap;
+}
+.brand-top{
+  font-family:'Playfair Display',serif; font-size:1rem; font-weight:900;
+  color:#f2e8d0; letter-spacing:.04em; text-transform:uppercase;
+  display:flex; align-items:center; gap:8px;
+}
+.brand-top span{color:var(--wine2); font-style:italic; font-weight:400}
+.topbar-tools{display:flex; gap:8px; flex-wrap:wrap}
+.brand-author{
+  font-family:'Special Elite',serif; font-size:.68rem; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--wine2); opacity:.85; white-space:nowrap;
+}
+.btn-top{
+  border:1px solid rgba(242,232,208,.2); border-radius:6px;
+  padding:7px 14px; cursor:pointer; font:inherit; font-size:.8rem; letter-spacing:.06em;
+  text-transform:uppercase; background:transparent; color:#c8b890;
+  transition:all .2s; white-space:nowrap;
+}
+.btn-top:hover{background:var(--wine); color:#fff; border-color:var(--wine)}
+.btn-top.restart{background:rgba(107,30,42,.2); border-color:var(--wine2)}
+
+/* ─── PROGRESS BAR ─── */
+#progress-wrap{
+  position:fixed; top:0; left:0; right:0; z-index:101;
+  height:3px; background:rgba(107,30,42,.2);
+}
+#progress-bar{height:3px; background:var(--wine2); transition:width .4s ease; width:0%}
+
+/* ─── SLIDES WRAPPER ─── */
+#slides-wrap{
+  padding-top:60px;
+  max-width:var(--max); margin:0 auto;
+  position:relative; z-index:1;
+}
+
+/* ─── SLIDE ─── */
+.slide{
+  min-height:100dvh; display:flex; flex-direction:column; justify-content:center;
+  padding:32px 20px 48px;
+  position:relative;
+  border-bottom:1px solid rgba(242,232,208,.06);
+}
+.slide-inner{
+  background:var(--paper);
+  border:1px solid rgba(120,90,30,.22);
+  border-radius:4px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 4px 32px rgba(0,0,0,.45), 0 1px 0 rgba(255,240,190,.08);
+}
+.slide-inner::before{
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(255,248,220,.35), transparent 30%),
+    radial-gradient(ellipse at 88% 88%, rgba(120,80,20,.07), transparent 28%),
+    repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(30,15,5,.07) 32px);
+}
+
+/* ─── NEWSPAPER HEADER BAND ─── */
+.paper-header{
+  background:var(--ink); color:var(--paper); padding:10px 24px 8px;
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;
+  border-bottom:3px double rgba(242,232,208,.3);
+  position:relative; z-index:1;
+}
+.paper-header-title{
+  font-family:'Playfair Display',serif; font-size:.7rem; font-weight:900;
+  text-transform:uppercase; letter-spacing:.22em; opacity:.7;
+}
+.paper-header-info{
+  font-family:'Special Elite',serif; font-size:.62rem; opacity:.5; letter-spacing:.08em;
+}
+
+/* ─── SLIDE CONTENT ─── */
+.slide-content{padding:28px 30px 24px; position:relative; z-index:1}
+@media(max-width:480px){.slide-content{padding:20px 18px 18px}}
+
+/* ─── KICKER ─── */
+.kicker{
+  font-family:'Special Elite',serif; font-size:.65rem; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--wine); margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.kicker::before,.kicker::after{content:''; flex:1; height:1px; background:var(--wine); opacity:.3}
+.kicker::before{max-width:28px}
+
+/* ─── HEADLINES ─── */
+.headline-1{
+  font-family:'Playfair Display',serif; font-size:clamp(2rem,7vw,2.8rem);
+  font-weight:900; line-height:1.04; color:var(--ink); margin-bottom:14px;
+  border-bottom:3px solid var(--ink); padding-bottom:10px;
+}
+.headline-2{
+  font-family:'Playfair Display',serif; font-size:clamp(1.4rem,5vw,2rem);
+  font-weight:700; line-height:1.1; color:var(--ink); margin-bottom:12px;
+  font-style:italic;
+}
+.headline-3{
+  font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700;
+  line-height:1.2; color:var(--ink2); margin-bottom:10px;
+}
+
+/* ─── BODY TEXT ─── */
+.body-text{font-size:var(--fs-body); line-height:var(--lh); color:var(--ink2); margin-bottom:14px}
+.body-text + .body-text{text-indent:1.5em}
+.drop-cap::first-letter{
+  float:left; font-family:'Playfair Display',serif; font-size:4.2rem; font-weight:900;
+  line-height:.78; margin:4px 8px -4px 0; color:var(--wine2);
+}
+
+/* ─── CHAPTER BREAK LINE ─── */
+.chapter-break{
+  text-align:center; font-style:italic; font-size:.88rem; color:#6b4e2a;
+  margin:18px 0 14px; letter-spacing:.06em; position:relative;
+}
+.chapter-break::before,.chapter-break::after{
+  content:'— '; color:var(--wine); font-style:normal;
+}
+
+/* ─── ADAPTIVE TEXT ─── */
+.adaptive-text{
+  border-left:4px solid var(--wine); padding:12px 16px;
+  margin:16px 0; background:rgba(107,30,42,.07); border-radius:0 4px 4px 0;
+  font-style:italic; font-size:.94rem; line-height:1.75; color:#3a2410;
+}
+
+/* ─── DIVIDERS ─── */
+.ornament{text-align:center; color:var(--gold); font-size:1rem; margin:16px 0; letter-spacing:.3em; opacity:.6}
+.rule{border:none; border-top:1px solid var(--col-line); margin:14px 0}
+.double-rule{
+  border:none; border-top:3px double rgba(30,15,5,.18); margin:18px 0;
+}
+
+/* ─── HQ PANEL ─── */
+.comic-panel{
+  width:100%; display:block; border:3px solid var(--ink); border-radius:2px;
+  margin-bottom:10px; background:var(--paper3);
+  filter:drop-shadow(2px 3px 6px rgba(0,0,0,.35));
+}
+.comic-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:4px}
+@media(max-width:380px){.comic-grid{grid-template-columns:1fr}}
+
+/* ─── CHOICE SECTION ─── */
+.choice-section{margin-top:20px}
+.choice-prompt{
+  font-family:'Playfair Display',serif; font-style:italic;
+  font-size:1.05rem; line-height:1.6; color:var(--ink); margin-bottom:16px;
+  padding-bottom:10px; border-bottom:1px solid var(--col-line);
+}
+.choices-grid{display:grid; gap:8px}
+.choice-btn{
+  width:100%; text-align:left; cursor:pointer;
+  background:var(--paper2); border:1px solid rgba(30,15,5,.14);
+  border-radius:3px; padding:13px 16px;
+  font-family:'IM Fell English',Georgia,serif; font-size:.95rem; color:var(--ink);
+  line-height:1.55; transition:all .18s ease;
+  position:relative; overflow:hidden;
+  box-shadow:1px 1px 4px rgba(0,0,0,.06);
+}
+.choice-btn::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:0;
+  background:var(--wine); transition:width .18s ease;
+}
+.choice-btn:hover::before{width:3px}
+.choice-btn:hover{
+  border-color:var(--wine); background:#f0e2c8;
+  transform:translateX(2px);
+  box-shadow:2px 3px 10px rgba(0,0,0,.1);
+}
+.choice-btn.selected{
+  border-color:var(--wine2); background:#eddec4;
+  border-left:4px solid var(--wine2);
+  padding-left:13px;
+}
+.choice-btn.selected::before{width:0}
+.choice-label{
+  display:block; font-family:'Special Elite',serif; font-size:.6rem;
+  text-transform:uppercase; letter-spacing:.14em; color:var(--wine);
+  margin-bottom:4px; opacity:.8;
+}
+
+/* ─── FEEDBACK AFTER CHOICE ─── */
+.choice-echo{
+  margin-top:12px; padding:14px 16px; background:rgba(107,30,42,.08);
+  border-radius:3px; border:1px dashed rgba(107,30,42,.25);
+  font-style:italic; font-size:.9rem; line-height:1.72; color:#4a2e14; display:none;
+}
+.choice-echo.visible{display:block; animation:fadeIn .4s ease}
+
+/* ─── FINAL CARDS ─── */
+.final-wrap{
+  background:linear-gradient(160deg,#1a1208,#0f0c07);
+  padding:32px 24px; position:relative; overflow:hidden;
+}
+.final-wrap::before{
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 0%, rgba(107,30,42,.25), transparent 60%);
+  pointer-events:none;
+}
+.final-tag{
+  display:inline-block; padding:4px 12px; background:var(--wine);
+  color:#f2e8d0; font-family:'Special Elite',serif; font-size:.65rem;
+  letter-spacing:.2em; text-transform:uppercase; margin-bottom:14px;
+  border-radius:2px;
+}
+.final-headline{
+  font-family:'Playfair Display',serif; font-size:clamp(1.6rem,6vw,2.4rem);
+  font-weight:900; color:#f2e8d0; line-height:1.08; margin-bottom:16px;
+}
+.final-body{font-size:1rem; line-height:1.88; color:#c8b890; margin-bottom:14px}
+.final-body + .final-body{text-indent:1.4em}
+.final-epigraph{
+  border-left:3px solid var(--wine2); padding:10px 14px; margin-top:20px;
+  font-style:italic; font-size:.9rem; color:#a08050; line-height:1.7;
+}
+.final-ornament{
+  text-align:center; color:var(--wine); font-size:1.4rem;
+  margin:20px 0; letter-spacing:.5em; opacity:.5;
+}
+
+/* ─── COVER SLIDE EXTRAS ─── */
+.cover-masthead{
+  text-align:center; border-bottom:3px solid var(--ink);
+  padding-bottom:14px; margin-bottom:20px;
+}
+.cover-masthead-sub{
+  font-family:'Special Elite',serif; font-size:.62rem; letter-spacing:.24em;
+  text-transform:uppercase; color:#6b4e2a; margin-top:4px;
+}
+.cover-cols{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; align-items:start}
+@media(max-width:460px){.cover-cols{grid-template-columns:1fr}}
+
+/* ─── PAGE STAMP ─── */
+.page-stamp{
+  position:absolute; right:14px; bottom:10px;
+  font-family:'Special Elite',serif; font-size:.6rem;
+  color:#8a6a3a; letter-spacing:.1em; opacity:.6;
+}
+
+/* ─── SCROLL HINT ─── */
+.scroll-hint{
+  text-align:center; padding:12px;
+  font-family:'Special Elite',serif; font-size:.65rem; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(242,232,208,.3); animation:pulse 2.2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.7}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ─── TONE INDICATOR ─── */
+#tone-display{
+  position:fixed; bottom:16px; right:16px; z-index:50;
+  background:rgba(10,5,0,.85); border:1px solid rgba(242,232,208,.1);
+  border-radius:4px; padding:6px 12px;
+  font-family:'Special Elite',serif; font-size:.6rem; letter-spacing:.14em;
+  color:rgba(242,232,208,.5); text-transform:uppercase;
+  backdrop-filter:blur(8px); pointer-events:none;
+  transition:color .5s;
+}
+
+/* ─── RESPONSIVE TWEAKS ─── */
+@media(max-width:480px){
+  .slide{padding:20px 12px 36px}
+  .slide-content{padding:18px 14px 16px}
+  .drop-cap::first-letter{font-size:3.2rem}
+  .btn-top{padding:6px 10px; font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<div id="newspaper-bg"></div>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<header id="topbar">
+  <div id="topbar-inner">
+    <div class="brand-top">Crônicas de Sombra <span>— Armitage</span></div>
+    <div class="topbar-tools">
+      <span class="brand-author">Mariana BS · Be Safe</span>
+      <button class="btn-top restart" id="restartBtn">↺ Recomeçar</button>
+    </div>
+  </div>
+</header>
+
+<div id="tone-display">EDIÇÃO EM ANDAMENTO</div>
+<main id="slides-wrap"></main>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA — CHAPTERS, QUESTIONS, VARIANTS, ENDINGS
+   ══════════════════════════════════════════════ */
+
+const chapters = [
+  {id:1,title:"O menino que lia ruídos",pages:[
+    "Armitage cresceu num bairro em que o mundo parecia sempre revelar mais pelas bordas do que pelo centro. Não eram as frases completas que o atraíam, mas o que vazava entre elas: o atraso de uma resposta, um reflexo indevido, o hábito repetido com preguiça demais para se esconder. Enquanto os outros aprendiam a prestar atenção em fatos, ele aprendia a escutar intervalos.",
+    "Na escola, ninguém o chamava de prodígio. Chamavam de incômodo. Ele acertava demais quando tentava adivinhar quem havia feito o quê. Não porque soubesse tudo, mas porque juntava migalhas. O problema é que migalhas, quando bem alinhadas, começam a parecer poder. E poder, quando nasce cedo demais, quase sempre amadurece torto se não encontra limite.",
+    "Havia uma janela no fundo da sala de aula que refletia meio corredor antes de qualquer câmera. Armitage aprendera a sentar naquele ângulo — não para vigiar, dizia a si mesmo, mas para entender. A diferença entre as duas coisas foi ficando mais tênue à medida que os anos passaram."
+  ]},
+  {id:2,title:"Nomes ausentes demais",pages:[
+    "A primeira fronteira séria não surgiu com terminal aberto nem com senha vazada. Surgiu numa reportagem mal editada. Nomes haviam sido omitidos, mas o resto da cena estava tão inteiro que qualquer pessoa paciente poderia remontar o rosto por trás do texto. Horários, vínculos, bairros, reações e pequenos acidentes de linguagem. O jornal tinha tentado proteger. Falhou pelo excesso de contexto.",
+    "Naquela noite, Armitage descobriu que a inteligência também tem vaidade. E que existe um tipo de crueldade que não precisa tocar em sistema algum. Basta combinar contexto, tempo e descuido alheio com um pouco de brilho na cabeça errada. O mais inquietante não era conseguir. Era perceber o quanto queria medir a própria precisão.",
+    "Ele fechou o laptop naquela madrugada com um desconforto que nunca soube nomear direito. Não era remorso — não tinha feito nada além de ler. Era a percepção de que o simples ato de ver já implicava responsabilidade. E que entre ver e usar, a única barreira era a própria vontade."
+  ]},
+  {id:3,title:"Lia e a topologia do afeto",pages:[
+    "Lia não falava como quem pergunta. Falava como quem desloca o eixo da sala. Em vez de querer saber quem Armitage era, queria entender quem ainda continuava a desenhá-lo mesmo quando ele se calava. Ela fazia perguntas laterais, quase elegantes demais para parecerem perigosas. Quem fala por você quando você não posta nada? Quem repete seus horários sem perceber? Quem te entrega por carinho, costume ou distração?",
+    "Com ela, ele aprendeu a lição que doeu mais que qualquer técnica: anonimização falha menos por software do que por gente. Um nome some, mas os amigos continuam postando. Uma conta fecha, mas os horários continuam respirando. Uma foto é apagada, mas o hábito que produziu a foto continua inteiro no mundo. Pela primeira vez, Armitage sentiu que privacidade não era truque. Era arquitetura coletiva.",
+    "Lia era a primeira pessoa que entendia a linguagem dele sem precisar ser traduzida. Isso era perigoso de um jeito diferente. Não o perigo da exposição — o perigo da intimidade real, aquela que não cabe em diagrama nenhum e que a cabeça treinada tenta, por reflexo, reduzir a variável."
+  ]},
+  {id:4,title:"O apartamento alugado",pages:[
+    "O encontro não tinha nada de cinematográfico. Nem precisava. A ameaça ali não vinha de telas luminosas, mas da naturalidade com que as pessoas discutiam confiança, previsibilidade e relações reais como se tudo pudesse ser reduzido a superfície de acesso. Ninguém falava alto. Ninguém precisava. O vocabulário era limpo, disciplinado, e exatamente por isso perigoso.",
+    "Armitage saiu dali com uma suspeita nova: o maior perigo talvez não fosse o mal explícito, mas a sofisticação com que alguns aprendem a soar razoáveis enquanto esvaziam o humano de dentro das palavras. Quando afeto vira vetor e silêncio vira instrumento, o dano já começou muito antes de qualquer ação que um tribunal reconheceria de imediato.",
+    "No elevador de descida, ele percebeu que tinha ficado mais tempo do que planejado. Não porque concordasse com o que ouvia. Porque parte dele gostava da elegância com que o irreparável era embalado. Essa parte, concluiu, precisava ser vigiada mais do que qualquer sistema."
+  ]},
+  {id:5,title:"Mercado cinzento",pages:[
+    "Quando o apelido começou a circular, vieram trabalhos reais. Alguns honestos. Outros apenas bem vestidos. Redução de exposição, inteligência sobre contexto, contenção de dano, leitura de superfície humana. O vocabulário da defesa e o vocabulário da conveniência moral às vezes usavam a mesma roupa, e era justamente isso que tornava a triagem difícil.",
+    "Armitage percebeu que não bastava saber fazer. Era preciso saber para quem, em nome de quê, e o que o resultado autorizaria depois. Havia contratos que não pediam o ato errado. Pediam apenas a peça certa para que outro o cometesse. O problema do mercado cinzento é que ele quase nunca se anuncia como cinza. Ele se apresenta como pragmático, urgente, elegante e tecnicamente defensável.",
+    "Havia uma planilha que ele não entregou. Não por incapacidade — levou dois dias para construir, e era impecável. Mas ao relê-la antes de clicar em enviar, percebeu que documentava a rotina de uma pessoa com detalhe suficiente para tornar aquela vida previsível para qualquer um que quisesse usá-la mal. Apagou tudo. O cliente nunca soube que a entrega foi uma recusa."
+  ]},
+  {id:6,title:"Afeto sob observação",pages:[
+    "Amar ficou mais difícil quando Armitage percebeu que sua cabeça continuava tentando montar padrões mesmo em momentos que pediam apenas presença. O cuidado podia virar vigilância sem que ninguém anunciasse a troca. Um silêncio deixava de ser silêncio e passava a ser indicador. Um atraso deixava de ser atraso e virava hipótese. Um telefone vibrando sobre a mesa já parecia começo de diagrama.",
+    "Helena foi a primeira pessoa a colocar isso em palavras que não soavam técnicas. Talvez por isso tenham doído mais. Ela o fez ver que nem toda precisão é sinal de maturidade. Às vezes é só um modo sofisticado de não relaxar nunca. Com ela, Armitage entendeu que proteger alguém e desmontá-lo em tempo real são coisas incompatíveis, por mais que o cérebro treinado tente chamar controle de cuidado.",
+    "Helena não era ingênua — entendia o mundo com uma clareza que às vezes assustava. Mas ela entendia o mundo sem precisar catalogá-lo. Essa diferença, que parecia pequena de fora, era na verdade a distância entre duas maneiras inteiras de viver."
+  ]},
+  {id:7,title:"Corredores, café e reputação",pages:[
+    "Em conferências, Armitage viu a indústria da segurança praticar as próprias ironias. Gente falando de proteção no palco e derramando contexto no corredor. Crachás visíveis demais, fotos generosas demais, conversas corporativas perto demais do café, reputações inteiras construídas em quinze minutos de impressão e meia dúzia de comentários fora do microfone.",
+    "Foi nessa fase que seu nome começou a ganhar uma espessura ruim e boa ao mesmo tempo. Alguns o ouviam porque ele tinha rigor. Outros o seguiam porque confundiam rigor com uma promessa de poder silencioso. O corredor ensina mais sobre risco do que muita apresentação. E reputação, Armitage descobriu, se fabrica menos no slide do que no intervalo.",
+    "Havia um momento específico em cada conferência que ele passou a temer: o coffee break logo após a palestra mais ousada do dia. Era quando as conversas ficavam reais demais, quando as alianças se formavam e os limites se apagavam. Ele aprendeu a sair cedo, antes que o ambiente decidisse por ele quem ele era."
+  ]},
+  {id:8,title:"Privacidade para quem",pages:[
+    "Os casos mais difíceis nunca eram os de exposição óbvia. Eram os de linguagem bonita. Pedidos de privacidade que queriam, no fundo, apagar contexto verdadeiro. Demandas por proteção que vinham acompanhadas de medo de responsabilidade. Reuniões em que metade da mesa queria segurança real e a outra metade queria um biombo tecnicamente aceitável para cobrir escolhas indefensáveis.",
+    "Armitage entendeu que nota técnica também é ato moral. A forma de escrever podia impedir dano ou lubrificá-lo. E nenhuma neutralidade resistia muito tempo quando todos à mesa queriam coisas diferentes da mesma palavra. Privacidade, proteção, contenção, governança. Cada termo podia servir ao cuidado ou ao encobrimento. A distinção morava menos no glossário do que na coragem de dizer não.",
+    "Havia uma reunião que durou quatro horas. No final, a ata usava dezoito vezes a palavra proteção. Armitage foi o único a votar contra o documento. Saiu sem explicar. No dia seguinte, dois dos presentes ligaram para pedir desculpas em particular. Nenhum dos dois mudou de posição publicamente."
+  ]},
+  {id:9,title:"As duas mensagens",pages:[
+    "Numa noite de chuva, o mundo resolveu simplificar e complicar tudo de uma vez. De um lado, a chance de usar o que sabia para reduzir dano real. Do outro, a sedução de um convite obscuro, lucrativo e elegante demais no modo de pedir. A primeira mensagem vinha com limite, clareza e propósito. A segunda vinha com aura, reconhecimento implícito e a velha música do 'você entende coisas que pouca gente entende'.",
+    "Talvez a vida adulta seja só isso em versão menos literária: entender que projeto de vida não se define em discurso, e sim na primeira frase do e-mail que você decide enviar. A chuva na janela não ajudava. Pelo contrário. Fazia a cidade inteira parecer uma superfície de reflexão onde cada luz se partia em versões possíveis de si mesmo.",
+    "Ele pensou em Lia. Em Helena. No apartamento alugado. Na planilha que não entregou. Cada lembrança funcionava como ponto de teste de uma hipótese que levou anos para formular: a de que o talento, sem bússola, é só velocidade numa direção qualquer."
+  ]},
+  {id:10,title:"Arquivo vivo",pages:[
+    "Reputação não é o que alguém diz de si, mas o que o resto do mundo consegue montar com rastros, rumores, memórias e uso posterior das suas escolhas. Armitage sempre soube disso em tese. Agora precisava aceitar em pele. O apelido que um dia servira para ouvir melhor o mundo já não era só casca. Tinha peso. Tinha expectativa. Tinha gente projetando nele utilidade, ameaça, prestígio ou perigo.",
+    "No fim, o apelido não protegeria ninguém se virasse cárcere. E o menino que lia ruídos teria de decidir se queria continuar lendo o mundo como ameaça, como mercadoria, ou como algo que também merece ser preservado. Toda assinatura futura nasceria desse ponto. Não do que ele sabia fazer, mas do tipo de homem que escolheria ser quando ninguém estivesse colocando música tensa sobre a cena.",
+    "Há uma diferença entre ser invisível e ser irrelevante. Armitage passou anos confundindo as duas. A primeira é escolha operacional; a segunda é abandono. O que ele buscava, percebeu tarde, não era desaparecer. Era existir com coerência suficiente para que, quando o mundo o montasse a partir dos rastros, o resultado fosse algo que ele reconhecesse como si mesmo."
+  ]}
+];
+
+/* — 10 Questions per chapter (5 shown at a time, 2 pages) — */
+const questions = [
+  /* CAP 1 */
+  {chapter:1,prompt:"No ônibus, Armitage percebe que o reflexo do vidro entrega mais rostos do que qualquer câmera. O que ele decide treinar em si primeiro?",
+   echo:["Toda observação que começa no limite tende a permanecer nele.","O fascínio pela precisão não é virtude nem vício — depende de onde para.","Aprender a esquecer é tão difícil quanto aprender a lembrar.","Toda atenção que não sabe seu propósito vira hábito cedo demais.","Quando a pessoa se torna o objeto da análise, o analista perde o chão.","Rotas dizem mais sobre intenção do que rostos.","O detalhe que salva e o que expõe às vezes têm a mesma aparência.","O charme também produz rastro — apenas com outra textura.","Memória curta é disciplina, não fraqueza.","Atenção sem limite vira arma antes de virar ferramenta."],
+   options:["Treinar o olhar para contexto, não para troféu","Decorar os reflexos como quem coleciona rostos","Aprender a esquecer o que não foi pedido","Testar se consegue reconhecer gente sem encarar","Anotar o padrão dos assentos e não das pessoas","Usar a janela como espelho de rotas, não de nomes","Buscar o detalhe que salva, não o que expõe","Transformar a observação em charme silencioso","Treinar memória curta para vidas alheias","Confundir atenção com direito de saber"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:1,prompt:"Uma pasta pública da escola revela trabalhos, nomes completos e versões anteriores de arquivos. Como ele reage à descoberta?",
+   echo:["Fechar sem usar é a forma mais discreta de ética.","Mapear o erro de outro também é uma forma de posse.","Avisar é o gesto que separa quem sabe de quem detém.","Baixar é colecionar o que não lhe pertence.","Observar o erro alheio como aula sem avisar é cumplicidade passiva.","Testar limites de acesso é diferente de testar limites de caráter.","Separar o útil do invasivo é o começo da integridade técnica.","Guardar a lição sem os arquivos é a forma mais honesta de aprender.","Usar a descoberta para ganhar reputação é monetizar o erro alheio.","Imaginar o dano potencial sem provocá-lo ainda é civilizado — por pouco."],
+   options:["Fechar a aba e repensar o peso do que está aberto","Montar um mapa do vazamento só para si","Avisar discretamente quem mantém a pasta","Baixar tudo antes que corrijam","Observar o erro como aula pública","Testar combinações de nomes por curiosidade","Separar o útil do invasivo antes de tocar em algo","Guardar apenas a lição, não os arquivos","Usar a descoberta para ganhar reputação cedo","Imaginar como aquilo destruiria alguém errado"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:1,prompt:"Num corredor, ele vê um crachá invertido refletido numa porta de vidro. O que faz com o detalhe?",
+   echo:["O impulso de completar o que não lhe pertence é o começo de tudo.","Conferir o que não importa revela o que importa de verdade.","Vidro também é testemunha.","O padrão do descuido é mais perigoso do que qualquer nome.","Treinar-se contra a caça é o maior exercício que existe.","Associar ao lugar e não ao portador é respeito operacional.","Voltar os olhos para o ambiente e não para a pessoa é a escolha mais difícil.","Detalhe como senha social é a primeira droga do perfil.","Humor como sonda humana: elegante, mas ainda extração.","Guardar nomes como teste de memória é uma prisão que você mesmo constrói."],
+   options:["Ignorar o crachá e seguir andando","Conferir mentalmente se o nome importa mesmo","Usar o reflexo como prova de que vidro também fala","Anotar apenas o padrão de descuido","Treinar a si para não virar caçador de pessoas","Associar o crachá ao lugar, não ao indivíduo","Voltar os olhos para a falha do ambiente, não para o portador","Ver no detalhe uma senha social","Comentar a cena com humor para medir reações","Guardar o nome como teste de memória"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:1,prompt:"Uma colega escreve online sempre no mesmo intervalo da noite e muda o tom de repente. O que isso desperta nele?",
+   echo:["Pensar em ruptura antes de pensar em perfil é o que diferencia cuidado de análise.","Seguir o rastro por curiosidade fria ainda é seguir o rastro.","Respeitar o silêncio que não lhe pertence é o gesto mais difícil.","A pergunta mais importante: por que ele quer saber?","Laboratório humano é a frase mais fria que existe.","Horário como fragilidade: recuar é a resposta mais honrada.","O fascínio pela inferência nunca some — só pode ser vigiado.","Imaginar quem mais notou o sofrimento alheio é curiosidade sem rosto.","Vincular tom, rotina e risco em silêncio: eficiente e assustador.","Fazer do desvio pista, não sentença — a diferença mais fina do capítulo."],
+   options:["Pensar em ruptura emocional antes de pensar em perfil","Seguir o rastro por curiosidade fria","Respeitar o silêncio que não lhe pertence","Perguntar a si mesmo por que quer saber","Usar a mudança como laboratório humano","Associar horário a fragilidade e recuar","Sentir o velho fascínio da inferência","Imaginar quem mais notou a mudança","Vincular tom, rotina e risco em silêncio","Fazer do desvio uma pista e não uma sentença"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:1,prompt:"Ao escolher o nome Armitage para entrar num fórum, o que ele quer que o apelido esconda?",
+   echo:["Esconder a idade é o gesto mais inocente e mais ambicioso.","A origem revelada pelo sotaque de quem pergunta.","A fome de reconhecimento é o segredo mais pesado.","O medo de parecer comum nunca abandona quem pensa demais.","A vida civil é o que mais pesa quando se tem dois nomes.","Precisar ser levado a sério: o motor de metade das identidades paralelas.","Curiosidade moralmente duvidosa: pelo menos tem nome.","O menino que testa limites ainda mora no adulto que finge que não.","Pertencer sem ser montado: a fantasia mais bonita do anonimato.","Ouvir melhor o mundo: o argumento mais honesto e mais perigoso."],
+   options:["Esconder a idade","Esconder a origem","Esconder a fome de reconhecimento","Esconder o medo de parecer comum","Esconder a vida civil fora da tela","Esconder o quanto precisa ser levado a sério","Esconder a curiosidade moralmente duvidosa","Esconder o menino que ainda testa limites","Esconder a necessidade de pertencer","Esconder o nome para ouvir melhor o mundo"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 2 */
+  {chapter:2,prompt:"Uma reportagem omite identidades, mas deixa migalhas demais. O que pesa mais na cabeça dele?",
+   echo:["Pensar nas vítimas antes de medir a própria precisão: esse é o teste.","A facilidade da remontagem é o argumento que o jornalismo ainda não aprendeu a temer.","A vaidade de quem decifra: o espelho mais incômodo.","O erro editorial evitável é o mais democrático dos fracassos.","A tentação de provar que consegue é a mais honesta das confissões.","Outros fariam pior: argumento válido que também pode ser desculpa.","O peso de saber sem ter sido chamado é o que separa o curioso do invasor.","A responsabilidade de interromper: o gesto mais caro.","Medir a própria precisão: o impulso mais perigoso desta história.","O medo de gostar demais daquilo: único pensamento que pode salvar."],
+   options:["O dano às vítimas","A facilidade da remontagem","A vaidade de quem decifra","O erro editorial evitável","A tentação de provar que consegue","A velocidade com que terceiros fariam pior","O peso de saber sem ter sido chamado","A responsabilidade de interromper a brincadeira","A vontade de medir a própria precisão","O medo de gostar demais daquilo"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:2,prompt:"No chat privado, pedem um 'palpite inteligente' sobre quem está por trás da história. Como ele se posiciona?",
+   echo:["Dizer que o jogo nasceu errado exige mais coragem do que parecer.","Entregar o método sem o nome ainda é ensinar a pescar.","Fingir indiferença é diferente de ser indiferente.","Sair sem explicar é às vezes o único limite possível.","Uma pergunta que desmonta o enquadramento: a ferramenta mais afiada.","Ironia como resfriador de clima: gentil e honesto ao mesmo tempo.","Silêncio que não concorda: o gesto mais elegante desta lista.","Transformar o pedido em lição sobre dano: arriscado e necessário.","Fechar a conta e não escrever nada: radical, e às vezes certo.","Jogar para a plateia por um minuto: a escolha que mais custa depois."],
+   options:["Diz que o jogo já nasceu errado","Entrega só o método, nunca o nome","Finge indiferença e observa os outros","Sai do grupo sem explicar","Faz uma pergunta que desmonta a brincadeira","Responde com ironia para esfriar o clima","Guarda silêncio, mas não concorda","Transforma o pedido em lição sobre dano","Fecha a conta e não escreve nada","Joga para a plateia por um minuto"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:2,prompt:"Ele consegue fechar o caso mentalmente, sem tocar em sistema nenhum. O que faz com essa conclusão?",
+   echo:["Enterrar a conclusão em si é o ato mais discreto que existe.","Rascunho não enviado: um arquivo que diz mais sobre o autor do que o conteúdo.","Converter em alerta sem identidade: o uso mais limpo de uma descoberta.","Contar só para uma pessoa confiável ainda é contar.","Testar a solidez do raciocínio mais uma vez: o prazer intelectual como problema.","Usar a conclusão para se sentir acima: a recompensa mais barata.","Ver a própria mente como arquivo perigoso: o pensamento mais lúcido.","Decidir que saber já foi demais: tarde, mas honesto.","Transformar o caso em ética pessoal: o uso mais produtivo de um erro quase cometido.","Guardar como munição futura: o desvio mais silencioso."],
+   options:["Enterra a conclusão em si","Escreve um rascunho e não envia","Converte a conclusão em alerta sem identidade","Conta apenas para uma pessoa confiável","Testa a solidez do raciocínio mais uma vez","Usa a conclusão para se sentir acima","Vê a mente como arquivo perigoso","Decide que saber já foi demais","Transforma o caso em ética pessoal","Guarda o resultado como munição futura"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:2,prompt:"Armitage tem o e-mail da redação e enxerga uma falha editorial grave. Como escolhe abordar?",
+   echo:["Curto e objetivo: respeito pelo tempo e pelo problema.","Longo e técnico: quando a performance substitui o cuidado.","Ligar sem se apresentar demais: proteger a si e o outro ao mesmo tempo.","Aviso anônimo e suficiente: a forma mais modesta de corrigir.","Explicar a cadeia de reidentificação com cuidado: o gesto mais generoso.","Não enviar nada: a escolha que mais pesa depois.","Escrever como quem corrige, não humilha: a formulação mais difícil.","Exemplos genéricos sem citar o caso: proteção que também pode ser covardia.","Expor publicamente para forçar reação: raramente funciona sem custo.","Escrever só para testar se respondem: o uso mais egoísta do contato."],
+   options:["Escreve curto e objetivo","Escreve longo e técnico","Liga sem se apresentar demais","Manda um aviso anônimo e suficiente","Explica a cadeia de reidentificação com cuidado","Escolhe não enviar nada e se arrepende depois","Escreve como quem corrige, não humilha","Manda exemplos genéricos sem citar o caso","Expõe a falha em público para forçar reação","Escreve só para testar se respondem"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:2,prompt:"Depois do caso, ele percebe que consegue guardar relações sensíveis na cabeça por muito tempo. Como lida com isso?",
+   echo:["Criar regras de esquecimento é a disciplina mais contraintuitiva.","Treinar para não guardar nomes próprios: difícil de medir, impossível de fingir.","Mente como arquivo seletivo: poderoso e arriscado ao mesmo tempo.","Desconfiar da própria capacidade de retenção é sabedoria rara.","Papel e destruição: a solução mais baixa tecnologia e mais honesta.","Fingir que lembrar demais é virtude: o autoengano mais comum.","Vigiar o prazer de lembrar: a vigilância mais incômoda.","Separar padrão de pessoa: técnico, mas é um começo.","Certas memórias já são risco: a conclusão mais adulta.","Chamar o excesso de disciplina: o nome errado para o problema certo."],
+   options:["Criar regras de esquecimento","Treinar a memória para não guardar nomes próprios","Transformar a mente em arquivo seletivo","Desconfiar da própria capacidade de retenção","Usar papel e depois destruir","Fingir que lembrar demais é virtude","Vigiar o prazer de lembrar","Separar padrão de pessoa","Aceitar que certas memórias já são risco","Guardar tudo e chamar isso de disciplina"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 3 */
+  {chapter:3,prompt:"Lia pergunta: 'quem continua falando por você quando você some?'. O que Armitage pensa primeiro?",
+   echo:["Pensar nos amigos primeiro: a resposta mais humana.","Pensar nos horários: a resposta mais técnica.","Pensar nas fotos alheias: a resposta de quem entende o dano indireto.","Pensar nos afetos que vazam rotina: a mais verdadeira de todas.","Desaparecer sozinho é ficção: a lição mais importante deste capítulo.","Falar por costume: o elo mais frágil e mais comum.","Terceiros fabricam presença: o argumento que muda tudo.","Silêncio como arquitetura: Lia falando pela boca de Armitage.","Privacidade como trabalho coletivo: a definição que ele nunca mais esquecerá.","Anonimato sem vínculo é fantasia: o chão que cede sob os pés."],
+   options:["Pensar nos amigos","Pensar nos horários","Pensar nas fotos alheias","Pensar nos afetos que vazam rotina","Pensar que desaparecer sozinho é ficção","Pensar em quem fala por costume","Pensar no quanto terceiros fabricam presença","Pensar em silêncio como arquitetura","Pensar que privacidade é trabalho coletivo","Pensar que anonimato sem vínculo é fantasia"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:3,prompt:"Um amigo marca outra pessoa numa foto banal e entrega mais do que imagina. O que Armitage aprende ali?",
+   echo:["Ninguém se expõe sozinho: a frase que resume o capítulo inteiro.","Marcação inocente não existe de verdade: a lição mais difícil de aceitar.","Amizade também publica contexto: o lado mais humano do risco.","O erro quase sempre vem em tom casual: daí o perigo.","O problema raramente é só a foto: o ensinamento mais profundo.","Terceiros terceirizam risco junto: involuntariamente, mas sem parar.","Cuidado não pode depender de sorte: a regra mais simples e mais ignorada.","Afeto sem noção operacional vaza mundo demais: duro, mas verdadeiro.","Imagem é também agenda social: o argumento mais moderno.","Apagar depois não desfaz a ligação: a lição que chega tarde."],
+   options:["Que ninguém se expõe sozinho","Que marcação inocente não existe de verdade","Que amizade também publica contexto","Que o erro quase sempre vem em tom casual","Que o problema raramente é só a foto","Que terceiros terceirizam risco junto","Que cuidado não pode depender de sorte","Que afeto sem noção operacional vaza mundo demais","Que imagem é também agenda social","Que apagar depois não desfaz ligação"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:3,prompt:"Lia mostra que vínculos revelam rotas. Qual aspecto mais inquieta Armitage?",
+   echo:["Reduzir pessoas a trilhas: o pensamento que mais dói admitir.","Carinho que denuncia: a ironia que ninguém pediu.","A beleza fria da linkabilidade: quando a elegância se torna problema.","A violência sutil da correlação: sem toque, sem rastro, com dano.","Rotina que vira mapa sem pedir licença: o cotidiano como risco.","A fragilidade de qualquer personagem anônimo: a queda mais silenciosa.","O preço humano de enxergar assim: o custo que ele ancora no peito.","Intimidade que se torna diagrama: o erro que nenhum software causa.","A própria vontade de organizar tudo: o diagnóstico mais honesto.","Nunca mais olhar vínculos do mesmo jeito: o ponto sem retorno."],
+   options:["A possibilidade de reduzir pessoas a trilhas","O fato de carinho também denunciar","A beleza fria da linkabilidade","A violência sutil da correlação","O quanto rotina vira mapa sem pedir licença","A fragilidade de qualquer personagem anônimo","O preço humano de enxergar assim","A facilidade com que intimidade se torna diagrama","A própria vontade de organizar tudo","A chance de nunca mais olhar vínculos do mesmo jeito"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:3,prompt:"Ele vê alguém com perfil impecável ser reidentificado pelos hábitos dos amigos. O que isso faz com a visão dele?",
+   echo:["Ficar mais humilde: raramente acontece, raramente é fingido.","Mais desconfiado: defensivo, mas compreensível.","Mais fascinado: o mais honesto e o mais perigoso ao mesmo tempo.","Mais cuidadoso com o próprio entorno: o uso mais construtivo da cena.","Triste com a ilusão de controle: a reação mais humana de todas.","Mais duro com a ideia de anonimização: o rigor como resposta ao fracasso.","Tentado a testar outras montagens: onde o analista vira o problema.","Menos impressionado com perfis limpos: o cinismo como segunda pele.","Atento ao papel dos amigos: o foco certo no lugar certo.","Dividido entre defesa e poder: a tensão que define a história inteira."],
+   options:["Fica mais humilde","Fica mais desconfiado","Fica mais fascinado","Fica mais cuidadoso com o próprio entorno","Fica mais triste com a ilusão de controle","Fica mais duro com a ideia de anonimização","Fica tentado a testar outras montagens","Fica menos impressionado com perfis limpos","Fica atento ao papel dos amigos","Fica dividido entre defesa e poder"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:3,prompt:"Lia demora de propósito para responder. O que Armitage lê nesse silêncio?",
+   echo:["Silêncio como ferramenta: Lia ensinando sem falar.","Demora como método: o gesto mais eficiente desta conversa.","Responder rápido entrega fome: a lição que ele guarda para sempre.","Ausência de resposta também molda contexto: Lia virando aula.","O outro talvez esteja lendo você de volta: a vertigem da simetria.","Paciência produz assimetria: o poder mais silencioso.","Nem toda pausa é desinteresse: o erro de leitura mais comum.","Ritmo é identidade: a frase que vai durar mais do que este capítulo.","Esperar também é governar o enquadramento: ele aprende com Lia.","Odiar não ser o único a perceber isso: o ego desnudado."],
+   options:["Que silêncio também é ferramenta","Que demora pode ser método","Que responder rápido entrega fome","Que ausência de resposta também molda contexto","Que o outro talvez esteja lendo você de volta","Que paciência produz assimetria","Que nem toda pausa é desinteresse","Que ritmo é identidade","Que esperar também é governar o enquadramento","Que ele odeia não ser o único a perceber isso"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 4 */
+  {chapter:4,prompt:"No encontro presencial, ninguém pede crime, mas todos falam de confiança como superfície. O que mais o incomoda?",
+   echo:["Vocabulário limpo para ideias sujas: o disfarce mais sofisticado.","A calma com que falam de gente real: o sinal mais claro de perigo.","A ausência de culpa explícita: quando a frieza é o argumento.","Ninguém precisar dizer demais: o acordo que não existe no papel.","A naturalidade do cinismo: o pior dos hábitos, o mais comum.","A inteligência sem ternura: o perfil mais perigoso desta sala.","Vínculo como vetor: a frase que Armitage nunca deveria ter ouvido sem recuar.","O espelho do que ele poderia virar: o pensamento mais honesto da noite.","O quanto a sala parecia normal: o detalhe mais assustador.","A parte de si que queria continuar ouvindo: o confessor mais silencioso."],
+   options:["O vocabulário limpo para ideias sujas","A calma com que falam de gente real","A ausência de culpa explícita","O fato de ninguém precisar dizer demais","A naturalidade do cinismo","A inteligência sem ternura","A sofisticação de tratar vínculo como vetor","O espelho do que ele poderia virar","O quanto a sala parecia normal","A parte de si que queria continuar ouvindo"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:4,prompt:"Os notebooks ficam fechados a noite toda. O que Armitage entende sobre poder naquele ambiente?",
+   echo:["Tela é a parte mais barulhenta da cena: quem não precisa dela, amedronta.","Poder circula por linguagem, não por ferramenta: a lição mais cara desta noite.","Os mais perigosos não precisam demonstrar nada: o silêncio como currículo.","Presença controlada vale mais que espetáculo: o oposto do que ele foi ensinado a admirar.","Discrição como estética da frieza: quando o estilo vira armadura moral.","Saber sem mostrar impressiona mais: e isso é um perigo que seduz.","A noite é sobre leitura humana, não técnica: o campo em que Armitage é melhor.","Silêncio coletivo também é método: o acordo que dispensa protocolo.","Não ver a tela não significa não ver o dano: o lembrete mais necessário.","O ambiente inteiro era uma prova sem enunciado: e ele não sabe se passou."],
+   options:["Que tela é a parte mais barulhenta da cena","Que poder ali circula por linguagem, não por ferramenta","Que os mais perigosos não precisam demonstrar nada","Que presença controlada vale mais que espetáculo","Que discrição pode ser só estética da frieza","Que saber sem mostrar impressiona mais","Que a noite é sobre leitura humana, não técnica","Que silêncio coletivo também é método","Que não ver a tela não significa não ver o dano","Que o ambiente inteiro era uma prova sem enunciado"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:4,prompt:"Uma pessoa comenta que afeto pode ser usado para abrir contexto. Como Armitage reage por dentro?",
+   echo:["Nojo: o reflexo mais íntegro.","Curiosidade: o mais honesto e o mais perigoso de admitir.","O perigo do raciocínio elegante: quando a inteligência justifica o injustificável.","Uma linha interna foi tocada: o limite que ele nunca havia nomeado.","Vontade de discutir que não aparece: a censura mais cara que já pagou.","O velho impulso de analisar até o fim: quando a ferramenta vira o problema.","Afeto não pode virar ferramenta: a frase mais importante desta noite.","Parte da sala já naturalizou o irreparável: o detalhe mais assustador do capítulo.","A vertigem de entender: saber demais sobre o que não deveria fascinar.","Poderia se acostumar ao horror se não vigiar a si mesmo: o pensamento mais corajoso."],
+   options:["Sente nojo","Sente curiosidade","Sente o perigo do raciocínio elegante","Sente que uma linha interna foi tocada","Sente vontade de discutir e não discute","Sente o velho impulso de analisar até o fim","Sente que afeto não pode virar ferramenta","Sente que parte da sala já naturalizou o irreparável","Sente a vertigem de entender","Sente que poderia se acostumar ao horror se não vigiar a si mesmo"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:4,prompt:"Ao ir embora, ele sente que aprendeu algo perigoso. O que faz com essa sensação?",
+   echo:["Regra pessoal a partir da sensação: o uso mais construtivo de uma noite ruim.","Contar para alguém de confiança: compartilhar o peso antes que ele machuque.","Voltar para casa em silêncio absoluto: às vezes a cura é não processar ainda.","Escrever sobre limites sem citar o lugar: a honestidade possível.","Deixar a sensação amadurecer antes de nomeá-la: paciência como método.","Voltar mentalmente à sala por dias: quando a mente não larga o que aprendeu.","Revisar suas próprias relações: o movimento mais construtivo.","Aprender não obriga a usar: a distinção mais importante desta história.","Guardar a cena como aviso futuro: memória como bússola.","Admitir que gostou demais de ouvir certas coisas: o único pensamento que cura."],
+   options:["Transforma a sensação em regra pessoal","Conta a alguém de confiança o que viu","Volta para casa em silêncio absoluto","Escreve sobre limites sem citar o lugar","Deixa a sensação amadurecer antes de nomeá-la","Volta mentalmente à sala por dias","Revisa suas próprias relações","Decide que aprender algo não obriga a usar","Guarda a cena como aviso futuro","Admite que gostou demais de ouvir certas coisas"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:4,prompt:"Ele descobre que um dos presentes sabe demais sobre todos. O que faz com esse incômodo?",
+   echo:["Afastar-se: o gesto mais limpo.","Puxar conversa para entender o método: curiosidade que tem custo.","Observar quem confia nele: ler a cena sem entrar nela.","Decidir nunca circular nomes assim: a regra mais importante da noite.","Marcar a cena como ponto de alerta: memória como defesa.","Excesso de conhecimento social também vaza risco: o alerta mais técnico.","Associar o sujeito ao tipo de futuro que não quer: o espelho mais direto.","Sentir inveja por um segundo e rejeitar isso: o momento mais honesto.","Saber tudo sobre todos é outra forma de prisão: a liberdade que ele quer manter.","Reputação também se mede por proximidade: o argumento mais frio e mais verdadeiro."],
+   options:["Afasta-se dele","Puxa conversa para entender o método","Observa quem confia nele","Decide nunca circular nomes assim","Marca a cena como ponto de alerta","Percebe que excesso de conhecimento social também vaza risco","Associa o sujeito ao tipo de futuro que não quer","Sente inveja por um segundo e rejeita isso","Nota que saber tudo sobre todos é outra forma de prisão","Entende que reputação também se mede por proximidade"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 5 */
+  {chapter:5,prompt:"O primeiro cliente corporativo pede redução de exposição. O que Armitage tenta descobrir antes de aceitar?",
+   echo:["Quem realmente será protegido: a pergunta que filtra tudo.","Quem usará o relatório depois: o uso posterior é sempre o risco real.","Se o pedido reduz dano ou desloca culpa: a distinção mais difícil.","Se há consentimento claro no escopo: o mínimo ético que ninguém menciona.","Qual é o limite entre mapa e mira: a fronteira mais fina desta profissão.","Quanto do problema é técnico e quanto é político: quase sempre mais político.","O que não deve entrar no documento: a sabedoria de escrever menos.","Quem ficará mais forte com a entrega: o poder sempre se move.","Se o cliente quer defesa ou vantagem: raramente são a mesma coisa.","Se seu nome sobreviveria à leitura pública daquele trabalho: o teste definitivo."],
+   options:["Quem realmente será protegido","Quem usará o relatório depois","Se o pedido reduz dano ou desloca culpa","Se há consentimento claro no escopo","Qual é o limite entre mapa e mira","Quanto do problema é técnico e quanto é político","O que não deve entrar no documento","Quem ficará mais forte com a entrega","Se o cliente quer defesa ou vantagem","Se seu nome sobreviveria à leitura pública daquele trabalho"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:5,prompt:"Uma proposta vem elegante demais no texto e nebulosa demais na intenção. Como ele lê isso?",
+   echo:["Perfume caro sobre ferrugem: a metáfora mais honesta do mercado.","Texto feito para evitar verbo específico: quando a gramática é cúmplice.","Pedido que sabe mais do que admite: a inteligência como disfarce.","Proposta escrita para parecer impecável: o design como argumento moral.","Linguagem de compliance com fome de atalho: o disfarce mais caro.","Escopo pensado para negar intenção depois: o contrato como cobertura.","Convite para racionalização elegante: quando a ética se curva ao estilo.","Teste de caráter com boa diagramação: às vezes o cliente quer saber o preço da alma.","Documento que pede leitura moral, não só técnica: o que todo contrato deveria ser.","Oportunidade de vender ambiguidade a si mesmo: o erro mais comum e mais caro."],
+   options:["Como perfume caro sobre ferrugem","Como texto feito para evitar verbo específico","Como pedido que sabe mais do que admite","Como proposta escrita para parecer impecável demais","Como linguagem de compliance com fome de atalho","Como escopo pensado para negar intenção depois","Como convite para racionalização elegante","Como um teste de caráter com boa diagramação","Como documento que pede leitura moral, não só técnica","Como oportunidade de vender ambiguidade a si mesmo"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:5,prompt:"O cliente quer mapear hábitos de um executivo para 'proteção'. O que mais chama sua atenção?",
+   echo:["A palavra proteção: sempre suspeita quando aparece sem sujeito claro.","A ausência de contexto humano no pedido: gente reduzida a dado.","O excesso de granularidade temporal: detalhe que só serve para mira.","A naturalidade com que tratam hábitos privados: o sinal mais claro de problema.","A tentação de transformar gente em planilha: onde o analista se perde.","O modo como chamam rotina de ativo: quando o vocabulário muda, o dano fica mais fácil.","A possibilidade de dano sem toque técnico: o risco que nenhum firewall pega.","O cinismo confortável do termo monitoramento: a palavra que anestesia a consciência.","A linha tênue entre cuidado e perseguição: onde esta história inteira vive.","A pergunta sobre quem autorizou aquilo de fato: o começo de qualquer due diligence ética."],
+   options:["A palavra proteção","A ausência de contexto humano no pedido","O excesso de granularidade temporal","A naturalidade com que tratam hábitos privados","A tentação de transformar gente em planilha","O modo como chamam rotina de ativo","A possibilidade de dano sem toque técnico","O cinismo confortável do termo monitoramento","A linha tênue entre cuidado e perseguição","A pergunta sobre quem autorizou aquilo de fato"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:5,prompt:"O dinheiro é bom, o escopo é curto, e as perguntas são longas demais. O que faz Armitage desconfiar?",
+   echo:["A falta de urgência real: quando tudo é urgente, nada é.","O excesso de curiosidade lateral: quem pergunta demais quer mais do que diz.","As perguntas sobre terceiros não previstos: o escopo real sempre é maior.","A tentativa de normalizar escopo por tom cordial: gentileza como método de alargamento.","O modo como dinheiro aparece cedo demais: quando o preço é o argumento.","A leveza indevida diante de risco humano: quando a conversa é leve demais para o que propõe.","Os vazios convenientes do contrato: o que não está escrito é o que vai machucar.","As garantias vagas de finalidade legítima: quanto mais vaga, menos legítima.","O interesse por contexto que não melhora defesa: quando o pedido revela sua própria intenção.","A sensação de que recusá-lo diria algo sobre si: o blefe mais comum do mercado cinzento."],
+   options:["A falta de urgência real","O excesso de curiosidade lateral","As perguntas sobre terceiros não previstos","A tentativa de normalizar escopo por tom cordial","O modo como dinheiro aparece cedo demais","A leveza indevida diante de risco humano","Os vazios convenientes do contrato","As garantias vagas de finalidade legítima","O interesse por contexto que não melhora defesa","A sensação de que recusá-lo diria algo sobre si"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:5,prompt:"Ao escrever o relatório, ele sabe que a forma do texto muda o uso posterior. Qual linha escolhe seguir?",
+   echo:["Escrever menos do que sabe: a contenção mais difícil.","Escrever só o que sustenta defesa legítima: o filtro mais honesto.","Cortar nomes que virariam arma: o ato editorial mais corajoso.","Usar linguagem que desincentive abuso: escrever para o pior leitor possível.","Deixar claro o limite ético do uso: a nota de rodapé que poucos incluem.","Recusar o brilho técnico desnecessário: quando menos é proteção.","Escolher precisão sem crueldade: o estilo mais difícil de manter.","Evitar frases que sirvam à perseguição: o teste de cada parágrafo.","Entregar mapa sem virar cúmplice: a linha mais fina desta profissão.","Escrever como quem responde ao futuro: o leitor mais honesto que existe."],
+   options:["Escrever menos do que sabe","Escrever só o que sustenta defesa legítima","Cortar nomes que virariam arma","Usar linguagem que desincentive abuso","Deixar claro o limite ético do uso","Recusar o brilho técnico desnecessário","Escolher precisão sem crueldade","Evitar frases que sirvam a perseguição","Entregar mapa sem virar cúmplice","Escrever como quem responde ao futuro"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 6 */
+  {chapter:6,prompt:"Helena pergunta se ele protege pessoas ou só gosta de enxergá-las desmontadas. Como a pergunta bate nele?",
+   echo:["Como ferida certa: quando alguém acerta o que você guardava mais fundo.","Como espelho injusto: injusto porque é verdadeiro.","Como pergunta que irrita por ser precisa: a precisão como golpe.","Como simplificação dolorosa: não porque simplifica — porque simplifica certo.","Como acusação necessária: o tipo de amor que machuca antes de curar.","Como gesto de cuidado sem verniz: Helena sem máscara.","Como limite que ele vinha contornando: e que agora tem nome.","Como frase que desmonta o personagem: Armitage visto de fora.","Como convite para amadurecer: a pergunta mais cara que alguém pode fazer.","Como ameaça à fantasia de controle: quando o controle era a fantasia."],
+   options:["Como ferida certa","Como espelho injusto","Como pergunta que o irrita por ser precisa","Como simplificação dolorosa","Como acusação necessária","Como gesto de cuidado sem verniz","Como limite que ele vinha contornando","Como frase que desmonta o personagem","Como convite para amadurecer","Como ameaça à fantasia de controle"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:6,prompt:"Num relacionamento, ele percebe que memoriza padrões de humor em vez de ouvir o conteúdo. O que faz com essa percepção?",
+   echo:["Interromper o hábito e escutar: o gesto mais difícil quando o reflexo é mais rápido que a vontade.","Sentir vergonha do desvio: o primeiro passo.","Transformar o incômodo em pedido de desculpas: quando o erro vira conversa.","Racionalizar que observar é cuidado: o autoengano mais confortável.","Anotar mentalmente e se odiar por isso: o loop mais exaustivo.","Ouvir como disciplina, não instinto: quando a intimidade exige esforço.","Trocar análise por presença com esforço real: o crescimento mais honesto.","Perceber que colecionava padrões, não intimidade: a diferença que muda tudo.","Usar a descoberta para finalmente mudar: a escolha mais rara.","Fingir que nada aconteceu e repetir depois: o caminho mais longo."],
+   options:["Interrompe o hábito e escuta","Percebe o desvio e sente vergonha","Transforma o incômodo em pedido de desculpas","Racionaliza que observar é cuidado","Anota mentalmente e se odeia por isso","Decide que ouvir será disciplina, não instinto","Troca análise por presença com esforço real","Percebe que estava colecionando padrões, não intimidade","Usa a descoberta para finalmente mudar","Finge que nada aconteceu e repete depois"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:6,prompt:"Durante um jantar, o telefone de alguém vibra repetidamente e ele percebe o impulso de montar o contexto. O que escolhe fazer?",
+   echo:["Encostar o olhar em outro lugar: o gesto mais simples e mais difícil.","Deixar o telefone ser só um telefone: a normalidade como conquista.","Observar o impulso sem alimentá-lo: mindfulness que nenhum app ensina.","Montar o contexto inteiro em silêncio: o vício mais discreto.","Perguntar a si mesmo por que quer saber: a pergunta que precede o limite.","Usar a vibração como gatilho de autovigilância: transformar o reflexo em regra.","Converter curiosidade em respeito prático: a alquimia mais difícil.","Brincar por dentro com a cena e recuar: o humor como freio.","Lembrar que intimidade não é quebra-cabeça: o lembrete mais necessário.","Testar se consegue não completar a história: a vitória mais discreta."],
+   options:["Encostar o olhar em outro lugar","Respirar e deixar o telefone ser só um telefone","Observar o impulso sem alimentá-lo","Montar o contexto inteiro em silêncio","Perguntar a si mesmo por que quer saber","Usar a vibração como gatilho de auto-vigilância","Converter curiosidade em respeito prático","Brincar por dentro com a cena e recuar","Lembrar que intimidade não é quebra-cabeça","Testar se consegue não completar a história"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:6,prompt:"Em uma viagem, Helena decide não postar nada. O que isso ensina a Armitage sobre intimidade?",
+   echo:["Ausência de postagem também pode ser carinho: o silêncio como presente.","Intimidade não precisa de prova pública: a lição mais simples e mais esquecida.","Privacidade não é vazio, é escolha: a distinção que Helena ensina sem dizer.","Presença sem registro pode ser mais inteira: o paradoxo mais bonito.","Silêncio compartilhado também constrói memória: o que nenhuma foto captura.","O mundo não precisa assistir para algo ser real: a frase mais libertadora da viagem.","Amor e opsec às vezes podem conversar: a descoberta mais improvável.","Esconder não é o mesmo que mentir: a distinção mais necessária.","Recuo do palco muda a temperatura da relação: mais calor, menos audiência.","O afeto pode existir fora da evidência: o ensinamento mais antigo do mundo."],
+   options:["Que ausência de postagem também pode ser carinho","Que intimidade não precisa de prova pública","Que privacidade não é vazio, é escolha","Que presença sem registro pode ser mais inteira","Que silêncio compartilhado também constrói memória","Que o mundo não precisa assistir para algo ser real","Que amor e opsec às vezes podem conversar","Que esconder não é o mesmo que mentir","Que recuo do palco muda a temperatura da relação","Que o afeto pode existir fora da evidência"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:6,prompt:"Numa discussão, ele quase usa uma correlação dolorosa para vencer. O que o segura ou empurra?",
+   echo:["A lembrança de quem ele quer ser: o horizonte mais importante.","O rosto dela: às vezes basta.","O medo de gostar de vencer assim: o autoconhecimento mais sombrio.","A percepção de que correlação também corta: a técnica como faca.","A vergonha antecipada do argumento cruel: a profilaxia moral.","A disciplina de não usar o irreversível: o músculo mais difícil de treinar.","A chance de calar e perder a disputa: a generosidade mais cara.","O limite entre estar certo e estar errado como pessoa: a distinção mais adulta.","O susto de ver a frase pronta na boca: quando a máquina nos surpreende.","A vontade de não virar a própria caricatura: o espelho que funciona."],
+   options:["A lembrança de quem ele quer ser","O rosto dela","O medo de gostar de vencer assim","A percepção de que correlação também corta","A vergonha antecipada do argumento cruel","A disciplina de não usar o irreversível","A chance de calar e perder a disputa","O limite entre estar certo e estar errado como pessoa","O susto de ver a frase pronta na boca","A vontade de não virar a própria caricatura"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 7 */
+  {chapter:7,prompt:"Num evento, Armitage vê gente de segurança se expondo entre um coffee break e outro. O que ele decide fazer?",
+   echo:["Avisar discretamente quem estiver exposto: o uso mais limpo do que sabe.","Observar o padrão para ensinar depois: útil, mas mantém distância segura.","Anotar a cena como material de palestra: quando o erro alheio se torna conteúdo.","Entrar na conversa só para medir dano: a curiosidade disfarçada de cuidado.","Fingir que não viu e sair dali: a omissão mais conveniente.","Usar humor para desarmar a exposição: funciona quando há confiança prévia.","Sentir pena profissional: o julgamento mais gentil.","Sentir fascínio sociológico: quando o analista se esquece que está entre pares.","Corrigir sem performar superioridade: o gesto mais difícil neste ambiente.","Guardar a cena como estatística íntima: quando o aprendizado se torna propriedade."],
+   options:["Avisar discretamente quem estiver exposto","Observar o padrão para ensinar depois","Anotar a cena como material de palestra","Entrar na conversa só para medir dano","Fingir que não viu e sair dali","Usar humor para desarmar a exposição","Sentir pena profissional","Sentir fascínio sociológico","Corrigir sem performar superioridade","Guardar a cena como estatística íntima"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:7,prompt:"Uma palestrante publica uma imagem que entrega ambiente demais. Como ele escolhe agir?",
+   echo:["Falar com ela em privado: o único jeito que não vira performance.","Publicar um alerta geral sem citar ninguém: proteção coletiva com custo individual zero.","Ignorar porque não foi chamado: o limite mais honesto de todos.","Mensagem curta e concreta: quando menos texto é mais cuidado.","Transformar o caso em exemplo anônimo depois: usar sem pedir.","O impulso de mostrar como percebeu: o ego que interfere no cuidado.","Proteger o detalhe sensível, não o próprio ego: a motivação que separa o gesto.","Esperar para ver se alguém mais notará: delegar o desconforto.","Timing também é cuidado: às vezes esperar é a resposta mais responsável.","Usar o caso para calibrar até onde intervir: aprender com a cena, não da cena."],
+   options:["Fala com ela em privado","Publica um alerta geral sem citar ninguém","Ignora porque não foi chamado","Manda uma mensagem curta e concreta","Transforma o caso em exemplo anônimo depois","Sente o impulso de mostrar como percebeu","Protege o detalhe sensível, não o próprio ego","Espera para ver se alguém mais notará","Decide que timing também é cuidado","Usa o caso para calibrar até onde intervir"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:7,prompt:"Alguém tenta puxá-lo para um círculo pela fama do apelido. O que Armitage testa primeiro?",
+   echo:["Se a pessoa admira trabalho ou mito: a distinção que protege.","Se o convite quer diálogo ou utilidade social: quando ser ouvido é ser usado.","Se ali existe limite ou só reverência: reverência sem limite é perigosa.","Se estão ouvindo o conteúdo ou o apelido: a diferença que define a relação.","Se a fama pede um personagem que já não cabe: quando o nome ficou maior.","Se o grupo busca parceria ou atalho: parceria tem custo, atalho tem conta.","Se o respeito é por rigor ou por aura: rigor dura mais.","Se o ambiente suporta nuance: onde não cabe nuance, ele não cabe.","Se ele ainda controla a própria narrativa: o teste mais importante.","Se vale a pena entrar como nome ou como pessoa: a escolha mais cara."],
+   options:["Se a pessoa admira trabalho ou mito","Se o convite quer diálogo ou utilidade social","Se ali existe limite ou só reverência","Se estão ouvindo o conteúdo ou o apelido","Se a fama pede um personagem que já não cabe","Se o grupo busca parceria ou atalho","Se o respeito é por rigor ou por aura","Se o ambiente suporta nuance","Se ele ainda controla a própria narrativa","Se vale a pena entrar como nome ou como pessoa"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:7,prompt:"Ao ser ouvido por profissionais experientes, qual risco passa a rondá-lo?",
+   echo:["Ser confundido com a própria lenda: quando o personagem engole a pessoa.","O prazer de ser ouvido: o mais honesto dos perigos.","A tentação de endurecer para parecer preciso: quando a performance substitui o conteúdo.","O medo de simplificar demais para caber no palco: a compressão que deforma.","A possibilidade de atrair gente errada: o custo da visibilidade.","A responsabilidade de influenciar sem vaidade: o peso que poucos assumem.","O incômodo de ser lido como arma: quando o método preocupa mais do que o propósito.","A vontade de sair antes do aplauso: a humildade mais difícil.","A fragilidade entre reputação e personagem: o fio mais fino.","O peso de saber que comentários de corredor também fundam destinos."],
+   options:["O risco de ser confundido com a própria lenda","O prazer de ser ouvido","A tentação de endurecer para parecer preciso","O medo de simplificar demais para caber no palco","A possibilidade de atrair gente errada","A responsabilidade de influenciar sem vaidade","O incômodo de ser lido como arma","A vontade de sair antes do aplauso","A fragilidade entre reputação e personagem","O peso de saber que comentários de corredor também fundam destinos"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:7,prompt:"Recebe um convite informal para um grupo reservado após a conferência. Como decide entrar ou não?",
+   echo:["Entrar sem se vender: o gesto mais difícil quando o grupo é tentador.","Recusar antes de desejar o grupo: a autonomia mais rara.","Aceitar e observar os contornos: o modo mais equilibrado.","Pedir contexto antes de dizer sim: a diligência que protege.","Ir mas sair cedo: compromisso parcial como solução parcial.","Não ir e ficar pensando no que perderia: o custo da recusa honesta.","Testar se o convite respeita limite claro: o convite também é teste.","Levar consigo uma regra interna antes de entrar: a bússola portátil.","Aceitar só se puder permanecer inteiro: a condição mais importante.","Perceber que nem todo espaço reservado merece curiosidade: a maturidade como filtro."],
+   options:["Entrar sem se vender","Recusar antes de desejar o grupo","Aceitar e observar os contornos","Pedir contexto antes de dizer sim","Ir mas sair cedo","Não ir e ficar pensando no que perderia","Testar se o convite respeita limite claro","Levar consigo uma regra interna antes de entrar","Aceitar só se puder permanecer inteiro","Perceber que nem todo espaço reservado merece curiosidade"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 8 */
+  {chapter:8,prompt:"Um cliente quer 'privacidade', mas o que busca parece apagar responsabilidade. O que Armitage faz?",
+   echo:["Recusar o trabalho: a resposta mais cara e mais necessária.","Redefinir o escopo por escrito: quando o contrato se torna ética materializada.","Perguntar o que não querem ouvir: a coragem que os clientes raramente pagam.","Separar proteção de apagamento logo no início: o esclarecimento que salva os dois.","Oferecer contenção de dano sem reescrever fatos: o serviço que ele pode prestar.","Negar qualquer limpeza de contexto verdadeiro: a linha que não cede.","Testar se o cliente suporta limite: alguns não suportam — isso também é dado.","Sair quando perceber blindagem moral: quando o cliente usa a linguagem para se proteger de si mesmo.","Escrever uma recusa elegante e firme: quando o não também tem forma.","Aceitar só o que sobreviveria à luz do dia: o teste definitivo de qualquer trabalho."],
+   options:["Recusar o trabalho","Redefinir o escopo por escrito","Perguntar o que não querem ouvir","Separar proteção de apagamento logo no início","Oferecer contenção de dano sem reescrever fatos","Negar qualquer limpeza de contexto verdadeiro","Testar se o cliente suporta limite","Sair quando perceber blindagem moral","Escrever uma recusa elegante e firme","Aceitar só o que sobreviveria à luz do dia"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:8,prompt:"Um executivo está realmente vulnerável, mas cercado de gente que lucra com a imagem dele. O que Armitage prioriza?",
+   echo:["Proteger a pessoa antes da marca: a hierarquia mais humana.","Reduzir a superfície mais explorável: o ponto de partida técnico.","Blindar o entorno emocional e não só a agenda: o que ninguém encomenda e todo mundo precisa.","Cortar linkabilidade desnecessária: a poda mais delicada.","Explicar risco sem criar pânico: a comunicação mais difícil da área.","Recusar o teatro da proteção: quando a consultoria vende imagem de segurança.","Alinhar quem decide e quem lucra: quando os interesses não são os mesmos.","Evitar que o caso vire vitrine de consultoria: quando o profissional também tem ego.","Priorizar o que diminui dano real: o critério mais simples e mais ignorado.","Separar vulnerabilidade genuína de conveniência política: o diagnóstico mais raro."],
+   options:["Proteger a pessoa antes da marca","Reduzir a superfície mais explorável","Blindar o entorno emocional e não só a agenda","Cortar linkabilidade desnecessária","Explicar risco sem criar pânico","Recusar o teatro da proteção","Alinhar quem decide e quem lucra","Evitar que o caso vire vitrine de consultoria","Priorizar o que diminui dano real","Separar vulnerabilidade genuína de conveniência política"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:8,prompt:"Pedem para remover contexto verdadeiro da internet sob nome de proteção. Como ele responde?",
+   echo:["Não sem floreio: a resposta mais rara e mais necessária.","Explicar por que aquilo não é proteção: quando o cliente precisa de educação antes de serviço.","Oferecer alternativa legítima: quando a recusa também propõe.","Recusar virar lavador de contexto: a metáfora mais honesta.","Escrever de modo que a recusa também ensine: quando o não tem propósito pedagógico.","Cortar o pedido pela raiz: antes que cresça mais.","Perguntar quem seria ferido pela remoção: a pergunta que revela a intenção real.","Recusar o eufemismo antes do serviço: quando a linguagem já é o problema.","Mostrar que privacidade não apaga responsabilidade: a distinção mais importante desta área.","Sair da mesa sem negociar a própria coluna moral: o preço mais alto e mais justo."],
+   options:["Diz não sem floreio","Explica por que aquilo não é proteção","Oferece alternativa legítima","Recusa virar lavador de contexto","Escreve de modo que a recusa também ensine","Corta o pedido pela raiz","Pergunta quem seria ferido pela remoção","Recusa o eufemismo antes do serviço","Mostra que privacidade não apaga responsabilidade","Sai da mesa sem negociar a própria coluna moral"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:8,prompt:"Numa reunião, percebe que alguns querem segurança e outros querem silêncio. O que faz com essa diferença?",
+   echo:["Nomear a diferença em voz alta: o gesto mais corajoso desta sala.","Proteger a reunião do cinismo: quando a ata não pode ser conivente.","Escutar quem pede segurança de verdade: identificar o aliado antes do inimigo.","Observar quem evita certos verbos: a linguagem como mapa de intenções.","Recusar a falsa convergência: quando o consenso é capitulação.","Separar interesse legítimo de silenciamento: o diagnóstico mais difícil.","Impedir que linguagem técnica esconda intenção: traduzir para o resto da sala.","Escolher um lado antes da ata: quando a neutralidade já seria escolha.","Usar a tensão como bússola e não como ruído: quando o conflito informa.","Perceber que neutralidade ali já seria escolha: a consciência mais incômoda."],
+   options:["Nomeia a diferença em voz alta","Protege a reunião do cinismo","Escuta quem pede segurança de verdade","Observa quem evita certos verbos","Recusa a falsa convergência","Separa interesse legítimo de silenciamento","Impede que linguagem técnica esconda intenção","Escolhe um lado antes da ata","Usa a tensão como bússola e não como ruído","Percebe que neutralidade ali já seria escolha"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:8,prompt:"Ele pode escrever uma nota ambígua o bastante para agradar todo mundo. O que decide?",
+   echo:["Escrever claro e perder simpatias: a escolha mais cara e mais limpa.","Escrever ambíguo e ganhar conforto: quando a covardia tem nome bonito.","Assinar um texto que limite o mau uso: quando a forma é a única proteção disponível.","Recusar o documento inteiro: às vezes não há texto que salve o contexto.","Tirar o verniz das intenções sem teatralidade: coragem sem performance.","Não salvar todo mundo com uma frase conveniente: quando a honestidade é custo.","Lembrar que nota técnica também faz história: a permanência como responsabilidade.","Evitar parágrafos que funcionem como biombo: quando cada frase responde por si.","Preferir honestidade operacional a consenso falso: o critério mais durável.","Escrever para a consciência futura, não para a sala: o leitor mais exigente."],
+   options:["Escrever claro e perder simpatias","Escrever ambíguo e ganhar conforto","Assinar um texto que limite o mau uso","Recusar o documento inteiro","Tirar o verniz das intenções sem teatralidade","Não salvar todo mundo com uma frase conveniente","Lembrar que nota técnica também faz história","Evitar parágrafos que funcionem como biombo","Preferir honestidade operacional a consenso falso","Escrever para a consciência futura, não para a sala"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 9 */
+  {chapter:9,prompt:"A organização que ajuda vítimas escreve com clareza e limite. O que isso provoca em Armitage?",
+   echo:["Alívio: quando o óbvio finalmente aparece.","Respeito: a emoção mais rara neste ambiente.","Inveja da clareza: o reconhecimento mais honesto de uma falta própria.","Vontade de responder logo: quando a urgência é sinal de certo.","A percepção de que ainda há um caminho limpo disponível: a janela que não fechou.","Medo de merecer menos dinheiro por isso: quando a ética parece economicamente irracional.","Limite também pode ser elegância: Lia teria concordado.","Alguém finalmente diz exatamente o que quer: o alívio do direto.","O peso de poder escolher sem neblina: quando a clareza assusta.","Esse convite o lê melhor do que ele gostaria: quando ser compreendido é desconfortável."],
+   options:["Sente alívio","Sente respeito","Sente inveja da clareza","Sente vontade de responder logo","Sente que ainda há um caminho limpo disponível","Sente medo de merecer menos dinheiro por isso","Sente que limite também pode ser elegância","Sente que alguém finalmente diz exatamente o que quer","Sente o peso de poder escolher sem neblina","Sente que esse convite o lê melhor do que ele gostaria"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:9,prompt:"O contato cinzento fala bonito sobre oportunidade, contexto e discrição. O que mais seduz ou assusta?",
+   echo:["A promessa de poder sem sujeira visível: o produto mais caro deste mercado.","O dinheiro: ao menos é honesto.","O reconhecimento implícito: quando ser escolhido parece mérito.","A estética da discrição: quando o estilo anestesia a consciência.","O perigo de se ver refletido ali: o espelho mais assustador.","A linguagem feita para anestesiar culpa: o produto principal da elegância cinza.","A sensação de ser escolhido por precisão: o elogio mais perigoso.","O medo de gostar do convite: quando a honestidade amedronta.","A possibilidade de não voltar igual: o custo que só aparece depois.","O fato de que tudo parecia fácil demais: quando o atalho anuncia o custo escondido."],
+   options:["A promessa de poder sem sujeira visível","O dinheiro","O reconhecimento implícito","A estética da discrição","O perigo de se ver refletido ali","A linguagem feita para anestesiar culpa","A sensação de ser escolhido por precisão","O medo de gostar do convite","A possibilidade de não voltar igual","O fato de que tudo parecia fácil demais"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:9,prompt:"Antes de responder, ele fica olhando a cidade molhada. O que pesa mais naquele instante?",
+   echo:["A utilidade do próprio talento: quando saber fazer define quem você é.","O cansaço de viver em zona cinzenta: o peso que ninguém vê.","A lembrança de Helena: o rosto que ancora.","A voz de Lia sobre vínculos: a frase que nunca saiu da cabeça.","A vontade de desaparecer em vez de decidir: a fuga mais humana.","O tipo de nome que quer deixar: quando o futuro julga o presente.","O risco de ser montado pelos próprios rastros: quando o método vira a armadilha.","A vergonha futura: o juiz mais severo.","O prazer antigo de ver demais: a memória mais inconveniente.","A chance rara de parar antes: as janelas que se fecham sem avisar."],
+   options:["A utilidade do próprio talento","O cansaço de viver em zona cinzenta","A lembrança de Helena","A voz de Lia sobre vínculos","A vontade de desaparecer em vez de decidir","O tipo de nome que quer deixar","O risco de ser montado pelos próprios rastros","A vergonha futura","O prazer antigo de ver demais","A chance rara de parar antes"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:9,prompt:"Ele abre um e-mail e demora a escrever a primeira linha. O que essa demora revela?",
+   echo:["Que ainda tenta escrever sem se comprometer: quando o texto evita o autor.","Que quer adiar o espelho: a procrastinação mais honesta.","Que a primeira frase já escolhe um mundo: a gravidade de uma linha em branco.","Que tem medo de soar melhor para o lado errado: quando a eloquência é o perigo.","Que clareza custa alguma coisa: o preço que a linguagem cobra.","Que indecisão também é escolha: o silêncio como resposta.","Que a demora é ética e medo misturados: a honestidade mais difícil de nomear.","Que ele sempre foi rápido demais por dentro: a velocidade como problema.","Que nomear intenção é mais difícil que mapear contexto: a inversão que muda tudo.","Que o texto o acusa antes de partir: quando escrever é testemunhar a si mesmo."],
+   options:["Que ainda tenta escrever sem se comprometer","Que quer adiar o espelho","Que a primeira frase já escolhe um mundo","Que tem medo de soar melhor para o lado errado","Que clareza custa alguma coisa","Que indecisão também é escolha","Que a demora é ética e medo misturados","Que ele sempre foi rápido demais por dentro","Que nomear intenção é mais difícil que mapear contexto","Que o texto o acusa antes de partir"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:9,prompt:"Ao caminhar sozinho depois das mensagens, o que ele percebe sobre si que evitava nomear?",
+   echo:["Que parte dele gostava da neblina: a confissão mais cara.","Que vinha chamando fome de poder de curiosidade: o autoengano mais sofisticado.","Que proteção e vaidade brigavam nele há anos: a guerra mais silenciosa.","Que personagens custam caro quando grudam na pele: o preço do método.","Que nunca foi só sobre técnica: a verdade mais simples e mais esquecida.","Que sabia desde cedo qual linha doía cruzar: quando o limite sempre existiu.","Que andar entre mundos não o tornava maior, só dividido: a liberdade que era prisão.","Que reputação também é cárcere: a posse que te possui.","Que certas recusas precisavam ter vindo antes: o arrependimento mais produtivo.","Que ainda havia tempo, mas não infinito: a janela que se fecha com gentileza."],
+   options:["Que parte dele gostava da neblina","Que vinha chamando fome de poder de curiosidade","Que proteção e vaidade brigavam nele há anos","Que personagens custam caro quando grudam na pele","Que nunca foi só sobre técnica","Que sabia desde cedo qual linha doía cruzar","Que andar entre mundos não o tornava maior, só dividido","Que reputação também é cárcere","Que certas recusas precisavam ter vindo antes","Que ainda havia tempo, mas não infinito"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+
+  /* CAP 10 */
+  {chapter:10,prompt:"Armitage entende que o apelido já ficou maior que o menino que o inventou. O que faz com isso?",
+   echo:["Reenquadrar o apelido como ferramenta de trabalho limpo: devolver o nome ao propósito.","Descolar o homem do mito com esforço consciente: a separação mais necessária.","Deixar o apelido morrer se preciso: quando o nome vira peso.","Assumir que o nome já cobra coerência: o ônus da reputação.","Recusar alimentar a própria lenda: a disciplina mais contracultural neste meio.","Transformar o apelido em assinatura responsável: o uso mais nobre.","Usar o peso do nome para abrir portas certas: quando a reputação escolhe bem.","Carregar o apelido sem servi-lo: a distinção mais difícil de manter.","Escrever um futuro maior que a máscara: quando a pessoa supera o personagem.","Escolher não ser possuído pelo personagem: a liberdade mais cara."],
+   options:["Reenquadra o apelido como ferramenta de trabalho limpo","Descola o homem do mito com esforço consciente","Deixa o apelido morrer se preciso","Assume que o nome já cobra coerência","Recusa alimentar a própria lenda","Transforma o apelido em assinatura responsável","Usa o peso do nome para abrir portas certas","Carrega o apelido sem servi-lo","Escreve um futuro maior que a máscara","Escolhe não ser possuído pelo personagem"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:10,prompt:"Ele percebe que reputação é o que outros conseguem montar de você. Qual postura adota?",
+   echo:["Viver de modo que montem menos ficção sobre ele: o projeto de vida mais honesto.","Aceitar que controle total é infantil: a maturidade mais amarga.","Reduzir ruído sem tentar apagar vida: o equilíbrio mais difícil.","Fazer da coerência a primeira defesa: quando o caráter é o único sistema confiável.","Parar de subestimar memória alheia: quando os outros também guardam.","Tratar reputação como consequência e não performance: a distinção que liberta.","Criar menos distância entre nome e ato: quando identidade e ação finalmente convergem.","Deixar vestígios que suportem luz: o teste de cada escolha.","Entender que silêncio também constrói narrativa: quando não falar também é fala.","Largar a fantasia de editar tudo depois: o presente como única matéria disponível."],
+   options:["Viver de modo que montem menos ficção sobre ele","Aceitar que controle total é infantil","Reduzir ruído sem tentar apagar vida","Fazer da coerência a primeira defesa","Parar de subestimar memória alheia","Tratar reputação como consequência e não performance","Criar menos distância entre nome e ato","Deixar vestígios que suportem luz","Entender que silêncio também constrói narrativa","Largar a fantasia de editar tudo depois"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:10,prompt:"Antes de decidir o futuro, relê anotações antigas. O que mais o assusta ali?",
+   echo:["O quanto anotou pessoas como peças: a frieza que não soava fria.","A facilidade com que chamou frieza de método: a linguagem como anestesia.","Os momentos em que gostou de saber demais: o prazer mais inconveniente.","As frases quase técnicas que encobriam dano: quando a precisão é cumplicidade.","Os nomes que nunca devia ter guardado: o arquivo que deveria ter sido queimado.","A elegância que emprestou a intenções feias: quando o estilo vira cobertura.","A quantidade de avisos que recebeu e quase ignorou: os sinais que estavam sempre lá.","Os pontos em que ainda pôde voltar: a grade de salvação que não usou.","Os lugares em que o personagem venceu o homem: a derrota mais silenciosa.","O fato de reconhecer tudo isso tarde demais: a lucidez que chega no horário errado."],
+   options:["O quanto anotou pessoas como peças","A facilidade com que chamou frieza de método","Os momentos em que gostou de saber demais","As frases quase técnicas que encobriam dano","Os nomes que nunca devia ter guardado","A elegância que emprestou a intenções feias","A quantidade de avisos que recebeu e quase ignorou","Os pontos em que ainda pôde voltar","Os lugares em que o personagem venceu o homem","O fato de reconhecer tudo isso tarde demais"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:10,prompt:"No fim, uma porta real está aberta: emprego legítimo, sombra rentável, ou desaparecimento. O que o move?",
+   echo:["A possibilidade de servir sem ferir: o motivo mais simples e mais esquecido.","A vontade de não se esconder mais: quando a transparência é o descanso.","O dinheiro fácil e seu eco sujo: a tentação que nunca mente sobre si mesma.","O descanso que nunca teve: às vezes a escolha mais honesta é a mais humana.","A chance de sumir antes da próxima curva: quando o desaparecimento é resposta.","O desejo de ser íntegro mesmo sem plateia: a virtude mais rara.","O medo de ficar comum: quando a mediocridade assusta mais do que o risco.","A necessidade de parar de se dividir: quando a coerência é urgência.","A lucidez de escolher limite sobre aura: quando clareza é mais valiosa que brilho.","A percepção de que a porta certa nem sempre brilha mais: o ensinamento final."],
+   options:["A possibilidade de servir sem ferir","A vontade de não se esconder mais","O dinheiro fácil e seu eco sujo","O descanso que nunca teve","A chance de sumir antes da próxima curva","O desejo de ser íntegro mesmo sem plateia","O medo de ficar comum","A necessidade de parar de se dividir","A lucidez de escolher limite sobre aura","A percepção de que a porta certa nem sempre brilha mais"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]},
+  {chapter:10,prompt:"Ao escolher como assinar o próximo trabalho, o que Armitage quer preservar acima de tudo?",
+   echo:["Poder olhar para trás sem precisar editar tudo: o legado mais limpo.","O nome: quando a identidade é o único bem que sobrou.","A utilidade pública do que sabe: o propósito mais duradouro.","A paz: a conquista mais modesta e mais real.","A capacidade de amar sem vigiar: o fim do ciclo que começou no ônibus.","O direito de não fugir: quando ficar também é coragem.","A técnica sem servidão moral: quando o método serve a pessoa, não o contrário.","A vergonha de si mesmo: quando reconhecer erros é o único ativo restante.","A possibilidade de continuar inteiro: quando a integridade não é virtude, é sobrevivência.","A assinatura que sobreviveria aberta sobre uma mesa: o teste mais simples e mais definitivo."],
+   options:["Poder olhar para trás sem precisar editar tudo","O nome","A utilidade pública do que sabe","A paz","A capacidade de amar sem vigiar","O direito de não fugir","A técnica sem servidão moral","A vergonha de si mesmo","A possibilidade de continuar inteiro","A assinatura que sobreviveria aberta sobre uma mesa"],
+   fx:[{ethics:3,exposure:-1,opsec:1,empathy:2},{ethics:-2,exposure:1,opsec:0,empathy:-1},{ethics:2,exposure:-1,opsec:1,empathy:1},{ethics:0,exposure:0,opsec:1,empathy:0},{ethics:-3,exposure:1,opsec:0,empathy:-2},{ethics:1,exposure:-1,opsec:2,empathy:0},{ethics:2,exposure:-1,opsec:2,empathy:1},{ethics:-1,exposure:2,opsec:-1,empathy:0},{ethics:1,exposure:-2,opsec:3,empathy:0},{ethics:-2,exposure:1,opsec:0,empathy:-1}]}
+];
+
+const variants = {
+  1:{claro:"A infância de Armitage continua afiada, mas menos arrogante. Ele percebe cedo que ver demais também impõe limite. A curiosidade não some — amadurece com freio.",cinza:"A narrativa segura o fôlego. Armitage ainda não escolheu se o talento será defesa, vício ou moeda. O capítulo o observa sem absolvê-lo.",escuro:"Desde cedo, a leitura do mundo começa a soar como poder privado. A prosa endurece junto com ele, e o bairro vira laboratório mais do que memória.",fantasma:"Mesmo jovem, Armitage já pensa em sumir pelas bordas. O capítulo ganha um frio de quem aprende cedo a apagar passos e quebrar rotina."},
+  2:{claro:"O caso da reportagem vira lição de contenção, não de espetáculo. O texto insiste mais no dano evitável do que no brilho da dedução.",cinza:"A cena continua ambígua. Há lucidez suficiente para ver o risco, mas não pureza suficiente para abandoná-lo sem fascínio.",escuro:"A reidentificação assume tom de vertigem. O texto deixa claro que Armitage gostou mais do acerto do que deveria, e isso muda o ar do capítulo.",fantasma:"O episódio o ensina menos sobre vítimas e mais sobre o quão montável qualquer pessoa é. A narrativa fica desconfiada até da chuva."},
+  3:{claro:"Lia reorganiza Armitage por dentro. O capítulo deixa menos glamour na sombra e mais peso na responsabilidade compartilhada.",cinza:"Lia amplia o vocabulário de Armitage, mas também sua ambiguidade. Ele aprende proteção e sedução no mesmo léxico.",escuro:"Ao lado dela, vínculos começam a parecer mapas utilizáveis demais. O texto perde calor humano de propósito e fica perigosamente elegante.",fantasma:"Lia vira quase uma cartógrafa do desaparecimento. O capítulo passa a respirar por ausências, janelas e rotas quebradas."},
+  4:{claro:"O encontro no apartamento funciona como linha vermelha. Armitage sai mais atento ao limite entre estudar risco e instrumentalizar gente.",cinza:"A sala não o conquista nem o repele por inteiro. O livro mantém a porta entreaberta — e isso é a própria ameaça.",escuro:"Pessoas começam a surgir no texto como superfície, não como vida. O capítulo fica elegantemente cruel e sem pedir desculpas.",fantasma:"O encontro deixa em Armitage a sensação de que todo ambiente social é um campo minado de confiança parcial."},
+  5:{claro:"No mercado, Armitage passa a filtrar finalidade com rigor crescente. O texto premia recusas silenciosas e perguntas difíceis antes do contrato.",cinza:"A carreira avança por zonas desconfortáveis. O capítulo não o absolve, mas também não o condena por completo.",escuro:"Dinheiro, prestígio e linguagem limpa começam a anestesiar a bússola. A prosa fica mais seca e menos inocente.",fantasma:"Cada contrato passa a ser lido também como futuro risco de exposição. Trabalhar e desaparecer quase se tocam."},
+  6:{claro:"Helena devolve humanidade à narrativa. O capítulo reaprende a olhar pessoas sem desmontá-las primeiro.",cinza:"Afeto e vigilância seguem brigando. Armitage melhora, mas nunca sem ruído.",escuro:"Nos vínculos, a leitura vira controle demais. O texto encurta a ternura e alonga o desconforto.",fantasma:"Intimidade passa a ser escrita como algo que pode ser perdido pelo excesso de cálculo. Amar fica com gosto de retirada."},
+  7:{claro:"A reputação de Armitage ganha utilidade pública mais do que aura. O corredor vira espaço de correção, não de culto.",cinza:"Ele é ouvido, admirado e mal interpretado ao mesmo tempo. O capítulo sustenta essa fricção sem resolver.",escuro:"O nome Armitage começa a arrastar gente que admira poder. A narrativa deixa isso contaminar o ar do evento.",fantasma:"Eventos lotados só confirmam o quanto quase todos deixam rastros demais. O texto olha a multidão como ruído perigoso."},
+  8:{claro:"Privacidade reaparece como proteção concreta, e não como maquiagem moral. O capítulo fica mais firme e menos seduzido por eufemismo.",cinza:"A linguagem continua disputada. Armitage ainda trafega entre o que quer defender e o que tolera demais.",escuro:"As palavras viram biombo. O texto deixa evidente o risco de usar técnica como verniz para conveniência.",fantasma:"Tudo passa a ser lido pelo pior uso provável. O capítulo prefere prevenir armadilha a acreditar em boa intenção."},
+  9:{claro:"As mensagens funcionam como espelho limpo. Armitage começa a escolher pela finalidade, não pela aura do convite.",cinza:"A noite permanece indecisa. O capítulo trata clareza como trabalho difícil, não como virtude pronta.",escuro:"O convite obscuro acende a pior mistura: dinheiro, ego e linguagem anestésica. O texto pesa na tentação.",fantasma:"Entre as duas mensagens, Armitage sente que qualquer resposta também será mapa. O capítulo respira fuga antes do clique."},
+  10:{claro:"No fechamento, a história devolve a Armitage a chance de usar o próprio nome sem servi-lo. O texto abre futuro.",cinza:"O final o deixa complexo, sem heroísmo fácil nem queda simples. O arquivo continua vivo e ambíguo.",escuro:"As escolhas acumuladas empurram o apelido para a zona da eficiência perigosa. O desfecho ganha dureza documental.",fantasma:"O encerramento escreve Armitage como alguém que pode até continuar em pé, mas nunca mais totalmente presente."}
+};
+
+/* ══════════════════════════════════════════════
+   STATE
+   ══════════════════════════════════════════════ */
+const state = {
+  ethics:50, exposure:35, opsec:45, empathy:50,
+  ambition:50, paranoia:35, discipline:45, legal:50,
+  answers:{}
+};
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function recalc(){
+  state.ethics=50;state.exposure=35;state.opsec=45;state.empathy=50;
+  state.ambition=50;state.paranoia=35;state.discipline=45;state.legal=50;
+  Object.entries(state.answers).forEach(([qi,oi])=>{
+    const eff=questions[+qi].fx[oi];
+    if(eff)Object.keys(eff).forEach(k=>state[k]=clamp(state[k]+eff[k]));
+  });
+}
+function toneKey(){
+  if(state.ethics>=74&&state.legal>=68&&state.empathy>=62)return'claro';
+  if(state.paranoia>=72&&state.opsec>=68&&state.exposure<=32)return'fantasma';
+  if(state.ethics<=34||state.legal<=30||(state.exposure>=72&&state.empathy<=38))return'escuro';
+  return'cinza';
+}
+function toneLabel(){
+  return{claro:'Arquivo Claro',cinza:'Arquivo Cinza',escuro:'Arquivo Escuro',fantasma:'Arquivo Fantasma'}[toneKey()];
+}
+
+/* ══════════════════════════════════════════════
+   SVG HQ PANELS
+   ══════════════════════════════════════════════ */
+function svgPanel(seed,small=false){
+  const s=seed||1;
+  const px=(s*137+211)%560+140, py=small?110:130;
+  const moonX=(s*89+320)%480+100, moonR=small?20:26;
+  const bldgs=[[50,120,90,200],[160,80,100,240],[290,100,110,220],[420,90,100,240],[550,140,90,200]];
+  const w=small?340:460, h=small?240:300;
+  const scale=w/700;
+  return `<svg class="comic-panel" viewBox="0 0 700 ${Math.round(h/scale)}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="gf${s}"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <linearGradient id="sky${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8d8b0"/><stop offset="100%" stop-color="#d0b878"/></linearGradient>
+    <radialGradient id="moon${s}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f8f0d0"/><stop offset="100%" stop-color="#d8c880"/></radialGradient>
+  </defs>
+  <rect width="700" height="${Math.round(h/scale)}" fill="url(#sky${s})"/>
+  <circle cx="${moonX}" cy="50" r="${moonR}" fill="url(#moon${s})" filter="url(#gf${s})"/>
+  <circle cx="${moonX+2}" cy="48" r="${moonR-4}" fill="none" stroke="#b8a040" stroke-width="1" opacity="0.4"/>
+  ${bldgs.map(([x,y,w2,h2])=>`
+  <rect x="${x}" y="${y}" width="${w2}" height="${h2}" fill="#1a1208"/>
+  ${Array.from({length:Math.floor(w2/18)},(_,i)=>
+    Array.from({length:Math.floor(h2/22)},(_,j)=>
+      Math.random()>.55?`<rect x="${x+i*18+3}" y="${y+j*22+3}" width="10" height="14" fill="#f4e090" opacity="${(0.3+Math.random()*0.5).toFixed(2)}"/>`:''
+    ).join('')
+  ).join('')}
+  `).join('')}
+  <rect x="0" y="${Math.round(h/scale)-60}" width="700" height="60" fill="#100c06" opacity="0.9"/>
+  <rect x="${px-28}" y="${py-36}" width="56" height="72" rx="28" fill="#0d0906"/>
+  <rect x="${px-18}" y="${py+34}" width="36" height="80" fill="#0d0906"/>
+  <line x1="${px-18}" y1="${py+54}" x2="${px-55}" y2="${py+100}" stroke="#0d0906" stroke-width="12" stroke-linecap="round"/>
+  <line x1="${px+18}" y1="${py+54}" x2="${px+55}" y2="${py+100}" stroke="#0d0906" stroke-width="12" stroke-linecap="round"/>
+  <line x1="${px-10}" y1="${py+112}" x2="${px-28}" y2="${py+168}" stroke="#0d0906" stroke-width="12" stroke-linecap="round"/>
+  <line x1="${px+10}" y1="${py+112}" x2="${px+28}" y2="${py+168}" stroke="#0d0906" stroke-width="12" stroke-linecap="round"/>
+  <rect x="40" y="${Math.round(h/scale)-52}" width="200" height="36" rx="4" fill="#f2e8d0" stroke="#1a1208" stroke-width="3"/>
+  <rect x="56" y="${Math.round(h/scale)-44}" width="160" height="6" rx="2" fill="#1a1208" opacity="0.5"/>
+  <rect x="56" y="${Math.round(h/scale)-32}" width="120" height="5" rx="2" fill="#1a1208" opacity="0.35"/>
+  </svg>`;
+}
+
+/* ══════════════════════════════════════════════
+   ENDINGS DATA — 6 RICH ENDINGS
+   ══════════════════════════════════════════════ */
+function endingData(){
+  const answered=Object.keys(state.answers).length;
+  if(answered<50){
+    return{
+      tag:'Edição em andamento',
+      title:'A história ainda está sendo escrita',
+      paras:[
+        'Cada escolha que falta ainda pode mudar tudo. O arquivo de Armitage permanece aberto, as páginas em branco à espera das decisões que faltam.',
+        'Continue lendo. Continue escolhendo. O destino de Armitage é construído palavra por palavra, escolha por escolha — e cada decisão deixa rastro.',
+        `Perguntas respondidas: ${answered} de 50. O fim real está mais perto do que parece.`
+      ],
+      epigraph:'"A primeira frase do e-mail que você decide enviar define mais do que qualquer discurso." — Crônicas de Sombra'
+    };
+  }
+  /* ENDING 1 — ETHICAL */
+  if(state.ethics>=78&&state.legal>=72&&state.empathy>=65&&state.exposure<=50){
+    return{
+      tag:'Hacker Ético',
+      title:'O que viu, usou para proteger',
+      paras:[
+        'No final, Armitage descobriu que ver demais só faz sentido quando reduz dano. Não foi uma revelação dramática — foi uma escolha repetida em silêncio, dezenas de vezes, até virar caráter.',
+        'Ele converteu método em proteção: revisou contextos, cortou superfícies desnecessárias, orientou sem humilhar e recusou contratos cuja elegância textual escondia finalidade podre. O apelido sobreviveu, mas deixou de mandar nele.',
+        'Lia e Helena aparecem nas margens desta fase — não como troféus ou explicações, mas como pontos de referência que ele consultava quando a bússola interna ficava turva. A primeira lembrava que privacidade é coletiva. A segunda lembrava que controle não é cuidado.',
+        'Aos quarenta anos, Armitage assina trabalhos com seu nome real. O apelido ainda circula, mas agora como herança — não como identidade. Pessoas que nunca o conheceram sabem que Armitage recusou certos trabalhos. Esse "não" acumulado é o currículo mais valioso que construiu.',
+        'O menino que lia ruídos finalmente aprendeu a escutar o silêncio — e a deixar que certas coisas permanecessem silenciosas.'
+      ],
+      epigraph:'"Reputação é o que o mundo monta de você. Caráter é o que você monta de si mesmo quando ninguém está olhando." — nota encontrada nos arquivos de Armitage'
+    };
+  }
+  /* ENDING 2 — GHOST */
+  if(state.paranoia>=75&&state.opsec>=70&&state.exposure<=35){
+    return{
+      tag:'Fantasma',
+      title:'Presente em parte, ausente de propósito',
+      paras:[
+        'Armitage continua vivo, mas nunca completamente presente. A soma das escolhas o empurrou para uma existência calculada: rotina quebrada, vínculos reduzidos, presença parcial, respostas medidas.',
+        'Não caiu oficialmente. Não desmoronou de modo espetacular. Simplesmente foi se tornando menos e menos montável — para o mundo e, consequentemente, para si mesmo.',
+        'Lia tentou localizá-lo uma vez, dois anos depois do apartamento alugado. Não conseguiu. Isso a assustou mais do que qualquer dossiê que jamais produzira. Helena parou de tentar antes disso — não por indiferença, mas porque percebeu que certos tipos de ausência são uma resposta.',
+        'O paradoxo do Fantasma é este: quem aprende a ser invisível para proteger a si mesmo eventualmente aprende a ser invisível para todos — inclusive para si. Armitage sabe o nome de quem estaria procurando por ele, mas não sabe mais ao certo por que ninguém o encontraria.',
+        'Mora para sempre dentro da própria cautela. E cautela sem propósito é apenas uma prisão mais elegante.'
+      ],
+      epigraph:'"Aprendi a não deixar rastros. O problema é que rastros são também a prova de que alguém passou por aqui." — rascunho não enviado, arquivo de Armitage'
+    };
+  }
+  /* ENDING 3 — DARK / ARRESTED */
+  if(state.ethics<=32||state.legal<=28||(state.exposure>=72&&state.empathy<=38)){
+    return{
+      tag:'Preso',
+      title:'O mundo o montou com a mesma lógica',
+      paras:[
+        'Armitage confundiu capacidade com autorização. A queda não nasceu de um ato teatral — nasceu de pequenas permissões repetidas: nomes guardados demais, vínculos tratados como infraestrutura, relatórios usados por gente que queria dano com linguagem limpa.',
+        'Quando a conta chegou, o mundo o montou com a mesma lógica que ele usou nos outros. Contexto, tempo, descuido alheio, brilho na cabeça errada. O método era familiar. A posição, não.',
+        'Lia foi chamada para testemunhar. Não tinha nada contra ele — nunca teve. Mas tinha documentação de conversas que, sob outra luz, eram outra coisa. Helena não foi chamada, mas leu os jornais. Reconheceu o nome com aquela mistura de dor e ausência de surpresa que só aparece quando você avisei alguém e foi ignorada.',
+        'O apelido sobreviveu ao processo, mas virou advertência — o tipo de nome que os professores usam em aula para explicar por que talento sem ética é um risco de segurança.',
+        'No fundo, Armitage sabia desde o apartamento alugado qual seria o peso daquela porta. Escolheu entrar mesmo assim. Isso também é um dado.'
+      ],
+      epigraph:'"A inteligência também tem vaidade. E vaidade, quando não encontra espelho, fabrica um." — trecho da reconstituição do caso'
+    };
+  }
+  /* ENDING 4 — GREY OPERATOR */
+  if(state.ambition>=72&&state.ethics<60&&state.legal<60){
+    return{
+      tag:'Operador Cinzento',
+      title:'Entre o útil e o defensável',
+      paras:[
+        'Armitage aprendeu a viver no espaço entre o legítimo e o questionável — e pagou caro por isso, não de uma vez, mas em pequenas parcelas que chegaram sem aviso.',
+        'Ele não se entregou totalmente ao pior. Recusou os excessos mais óbvios. Mas manteve proximidade demais com a sombra — trabalhos que não poderia explicar em voz alta, clientes que nunca citaria por nome, resultados que preferia não rastrear.',
+        'O nome Armitage ficou com uma espessura específica no meio: quem o conhecia sabia que ele entregava. Também sabia que havia perguntas que não se faziam. Essa combinação tem demanda. Tem preço. E tem um custo que não aparece no contrato.',
+        'Lia o cruzou numa conferência, anos depois. Ele pareceu bem. Ela não soube dizer se era real ou profissional. Provavelmente os dois. Helena não apareceu nessa história — saiu cedo o suficiente para não precisar testemunhar a transformação.',
+        'O operador cinzento existe porque o mundo cria espaço para ele existir. Isso não o inocenta. Apenas explica a oferta.'
+      ],
+      epigraph:'"O mercado cinzento não se anuncia como cinza. Ele se apresenta como pragmático, urgente, elegante e tecnicamente defensável." — Crônicas de Sombra, Capítulo 5'
+    };
+  }
+  /* ENDING 5 — EXPOSED */
+  if(state.exposure>=58&&state.ethics<65){
+    return{
+      tag:'Exposto',
+      title:'O enquadramento que perdeu o controle',
+      paras:[
+        'Armitage não caiu por falta de técnica. Caiu por excesso de rastro humano — o tipo de rastro que nenhum protocolo prevê porque nasce do que as pessoas guardam na memória, não no servidor.',
+        'O mundo ao redor montou sua reputação em fragmentos: memórias de terceiros, ambiguidades toleradas, decisões meio claras demais tarde demais. Não desapareceu, não desmoronou por completo — mas nunca mais controlou o enquadramento.',
+        'Passou a ser citado de duas maneiras: como exemplo técnico, com rigor; e como exemplo de limite, com um tom que nunca era claramente elogioso. A diferença entre os dois usos era exatamente o tamanho do que ele havia deixado vazar.',
+        'Lia soube antes de todos. Não se surpreendeu. A pergunta que fazia desde o início — quem fala por você quando você some — tinha recebido sua resposta: todo mundo, de formas que ele não havia aprovado.',
+        'Helena mandou uma mensagem curta quando a história saiu nos fóruns. Duas linhas. Sem julgamento explícito. Isso foi mais difícil de ler do que qualquer acusação.'
+      ],
+      epigraph:'"Exposição não é só o que você deixa ver. É o que os outros conseguem montar do que você tentou esconder." — Crônicas de Sombra, Capítulo 10'
+    };
+  }
+  /* ENDING 6 — QUIET REDEMPTION */
+  return{
+    tag:'Redenção Silenciosa',
+    title:'O arquivo que escolheu ser diferente',
+    paras:[
+      'Não houve virada dramática. Não houve confissão pública nem gesto grandioso. Armitage simplesmente parou, num ponto que seria invisível para qualquer observador externo, e escolheu diferente.',
+      'Continuou trabalhando. Continuou sendo bom no que faz. Mas passou a aplicar um filtro que não tem nome técnico: antes de aceitar qualquer trabalho, perguntava a si mesmo se conseguiria explicar a decisão para Lia. Para Helena. Para o menino no ônibus que ainda não sabia o que aquele talento custaria.',
+      'Às vezes recusou coisas lucrativas. Às vezes ficou em segundo plano quando poderia ter sido o centro. Às vezes disse não para elogios que eram, na verdade, convites para comprometer-se.',
+      'O mundo não celebrou essa versão de Armitage — o mundo raramente celebra quem escolhe o caminho mais caro quando o mais fácil estava disponível. Mas também não o montou como cautela. E essa ausência, silenciosa e contínua, foi a primeira reputação que construiu inteiramente por escolha.',
+      'O menino que lia ruídos aprendeu, por fim, a escolher quais ruídos merecia guardar.'
+    ],
+    epigraph:'"O maior ato de segurança que praticou não foi técnico. Foi decidir, repetidamente, o tipo de homem que queria ser." — nota final do arquivo Armitage'
+  };
+}
+
+/* ══════════════════════════════════════════════
+   RENDER
+   ══════════════════════════════════════════════ */
+function renderSlides(){
+  recalc();
+  const tone=toneKey();
+  const wrap=document.getElementById('slides-wrap');
+  const frag=[];
+
+  /* ─ COVER ─ */
+  const today=new Date();
+  const dateStr=today.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  frag.push(`<section class="slide" id="slide-cover">
+  <div class="slide-inner">
+    <div class="paper-header">
+      <span class="paper-header-title">Crônicas de Sombra</span>
+      <span class="paper-header-info">Edição Única · ${dateStr} · Romance Interativo</span>
+    </div>
+    <div class="slide-content">
+      <div class="cover-masthead">
+        <div class="kicker">romance noir interativo</div>
+        <h1 class="headline-1">Armitage</h1>
+        <div class="cover-masthead-sub">Uma história que muda conforme suas escolhas</div>
+        <div class="cover-masthead-sub" style="margin-top:6px;color:var(--wine);font-size:.7rem;letter-spacing:.2em;">Mariana BS · Be Safe</div>
+      </div>
+      <div class="cover-cols">
+        <div>
+          <p class="body-text drop-cap">Armitage nunca gostou de portas fechadas. Não por impulso destrutivo, mas porque aprendeu cedo que quase toda porta convive com alguma janela mal vedada, um reflexo que esquece de mentir, uma rotina que vaza mais do que deveria.</p>
+          <p class="body-text">O que começou como curiosidade virou método. O que virou método começou a parecer poder. E poder, quando passa muito tempo sem espelho, costuma pedir desculpas cada vez melhores para si mesmo.</p>
+          <p class="body-text">Esta edição acompanha sua vida do primeiro fascínio por padrões até o momento em que o próprio nome passa a circular em lugares onde reputação vale mais que currículo.</p>
+          <p class="body-text">Cada escolha que você fizer mudará o que Armitage pensa, sente e se torna. Escolha bem — ou não. A história guarda as consequências de qualquer direção.</p>
+        </div>
+        <div>${svgPanel(1)}</div>
+      </div>
+      <div class="ornament">✦ · · · ✦ · · · ✦</div>
+      <p style="font-family:'Special Elite',serif;font-size:.72rem;letter-spacing:.14em;text-align:center;color:#6b4e2a;text-transform:uppercase;">10 Capítulos · 50 Escolhas · 6 Destinos possíveis</p>
+    </div>
+    <div class="page-stamp">Capa</div>
+  </div>
+  <div class="scroll-hint">↓ continue lendo ↓</div>
+  </section>`);
+
+  /* ─ CHAPTERS ─ */
+  let qIdx=0;
+  chapters.forEach((ch,ci)=>{
+    const chQs=questions.map((q,i)=>[q,i]).filter(([q])=>q.chapter===ch.id);
+    /* Chapter intro slide */
+    frag.push(`<section class="slide" id="cap-${ch.id}">
+    <div class="slide-inner">
+      <div class="paper-header">
+        <span class="paper-header-title">Capítulo ${ch.id} · ${ch.title}</span>
+        <span class="paper-header-info">${toneLabel()}</span>
+      </div>
+      <div class="slide-content">
+        <div class="kicker">Capítulo ${ch.id}</div>
+        <h2 class="headline-2">${ch.title}</h2>
+        <div class="double-rule"></div>
+        ${ch.pages.map((p,pi)=>`<p class="body-text${pi===0?' drop-cap':''}">${p}</p>`).join('')}
+        <div class="chapter-break">A cidade continua escrevendo por baixo do que mostra. E Armitage, queira ou não, continua lendo.</div>
+        <div class="adaptive-text">${variants[ch.id][tone]}</div>
+        <div class="ornament">— ✦ —</div>
+        <div class="comic-grid">
+          <div>${svgPanel(ch.id,true)}</div>
+          <div>${svgPanel(ch.id+1,true)}</div>
+        </div>
+      </div>
+      <div class="page-stamp">${ch.id}</div>
+    </div>
+    </section>`);
+
+    /* Question slides — 5 per chapter */
+    chQs.forEach(([q,qi],subIdx)=>{
+      const selected=state.answers[qi];
+      const hasSelected=selected!==undefined;
+      const echoText=hasSelected?(q.echo?q.echo[selected]:''):'';
+      frag.push(`<section class="slide" id="q-${qi}">
+      <div class="slide-inner">
+        <div class="paper-header">
+          <span class="paper-header-title">${ch.title}</span>
+          <span class="paper-header-info">Escolha ${subIdx+1} de 5</span>
+        </div>
+        <div class="slide-content">
+          <div class="kicker">O que Armitage faz?</div>
+          <div class="choice-prompt">${q.prompt}</div>
+          <div class="choices-grid">
+            ${q.options.map((opt,oi)=>`
+            <button class="choice-btn${selected===oi?' selected':''}" data-q="${qi}" data-opt="${oi}">
+              <span class="choice-label">opção ${oi+1}</span>${opt}
+            </button>`).join('')}
+          </div>
+          <div class="choice-echo${hasSelected?' visible':''}" id="echo-${qi}">${echoText}</div>
+        </div>
+        <div class="page-stamp">${ch.id}.${subIdx+1}</div>
+      </div>
+      </section>`);
+    });
+  });
+
+  /* ─ ENDING ─ */
+  const ending=endingData();
+  frag.push(`<section class="slide" id="slide-ending">
+  <div class="slide-inner">
+    <div class="paper-header">
+      <span class="paper-header-title">Fim · ${ending.tag}</span>
+      <span class="paper-header-info">Arquivo fechado</span>
+    </div>
+    <div class="final-wrap">
+      <div class="final-tag">${ending.tag}</div>
+      <h2 class="final-headline">${ending.title}</h2>
+      <div class="double-rule" style="border-color:rgba(242,232,208,.2)"></div>
+      ${ending.paras.map((p,i)=>`<p class="final-body${i===0?' drop-cap':''}">${p}</p>`).join('')}
+      <div class="final-ornament">✦ · · · ✦</div>
+      <div class="final-epigraph">${ending.epigraph}</div>
+    </div>
+    <div style="padding:18px 24px 20px;background:#f2e8d0;border-top:1px solid rgba(30,15,5,.1)">
+      <p style="font-family:'Special Elite',serif;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#6b4e2a;text-align:center;margin-bottom:10px">Fim do arquivo · Crônicas de Sombra — Armitage</p>
+      <p style="font-family:'Special Elite',serif;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--wine);text-align:center;margin-bottom:14px">Mariana BS · Be Safe</p>
+      <button class="btn-top restart" style="display:block;margin:0 auto;font-size:.8rem;padding:10px 22px" onclick="restart()">↺ Recomeçar do início</button>
+    </div>
+    <div class="page-stamp">FIM</div>
+  </div>
+  </section>`);
+
+  wrap.innerHTML=frag.join('');
+  bindAll();
+  updateUI();
+}
+
+function bindAll(){
+  document.querySelectorAll('.choice-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const qi=+btn.dataset.q, oi=+btn.dataset.opt;
+      state.answers[qi]=oi;
+      /* Update only this slide's buttons + echo — no full re-render */
+      const slide=document.getElementById(`q-${qi}`);
+      slide.querySelectorAll('.choice-btn').forEach(b=>{
+        b.classList.toggle('selected',+b.dataset.opt===oi);
+      });
+      const echo=document.getElementById(`echo-${qi}`);
+      const q=questions[qi];
+      if(echo&&q.echo){echo.textContent=q.echo[oi];echo.classList.add('visible');}
+      /* Recalc + update tone display + progress */
+      recalc();
+      updateUI();
+      /* Scroll to next unanswered or ending */
+      setTimeout(()=>{
+        const nextUnanswered=questions.findIndex((q2,i)=>q2.chapter>=questions[qi].chapter&&i>qi&&state.answers[i]===undefined);
+        const targetId=nextUnanswered>=0?`q-${nextUnanswered}`:`slide-ending`;
+        const target=document.getElementById(targetId);
+        if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+      },300);
+    });
+  });
+}
+
+function updateUI(){
+  const answered=Object.keys(state.answers).length;
+  const pct=Math.round(answered/50*100);
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('tone-display').textContent=toneLabel()+' · '+pct+'%';
+  /* Update ending slide if all answered */
+  if(answered===50){
+    const oldEnding=document.getElementById('slide-ending');
+    if(oldEnding){
+      const ending=endingData();
+      oldEnding.querySelector('.final-tag').textContent=ending.tag;
+      oldEnding.querySelector('.final-headline').textContent=ending.title;
+      const finalWrap=oldEnding.querySelector('.final-wrap');
+      const parasHtml=ending.paras.map((p,i)=>`<p class="final-body${i===0?' drop-cap':''}">${p}</p>`).join('');
+      const dr=finalWrap.querySelector('.double-rule');
+      if(dr)dr.outerHTML='';
+      /* Replace paras */
+      finalWrap.querySelectorAll('.final-body').forEach(el=>el.remove());
+      const ornament=finalWrap.querySelector('.final-ornament');
+      ornament.insertAdjacentHTML('beforebegin',parasHtml);
+      finalWrap.querySelector('.final-epigraph').textContent=ending.epigraph;
+      /* Update paper-header */
+      oldEnding.querySelector('.paper-header-title').textContent='Fim · '+ending.tag;
+    }
+  }
+}
+
+function restart(){
+  state.answers={};
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>renderSlides(),400);
+}
+
+document.getElementById('restartBtn').addEventListener('click',restart);
+renderSlides();
+</script>
+</body>
+</html>
